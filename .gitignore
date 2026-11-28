@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Data and generated artifacts (catalog과 samples는 올린다)
+09_데이터/raw/**
+09_데이터/interim/**
+09_데이터/processed/**
+11_실험/experiments/*
+11_실험/artifacts/*
+!09_데이터/raw/**/
+!09_데이터/**/.gitkeep
+!11_실험/experiments/.gitkeep
+!11_실험/artifacts/.gitkeep
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Node
+node_modules/
+dist/
+
+# Tool state
+.omc/
+.fablize/
+.claude/settings.local.json

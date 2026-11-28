@@ -1,0 +1,145 @@
+project:
+  name: "2026 서울 야간경제 활성화 해커톤 (Dopamine Seoul 24)"
+  domain: "seoul-night-economy-open-data-mvp"
+  stage: "discovery"
+  owner: "미정 (팀 구성 후 기입)"
+  contest_url: "https://aifactory.space/ko/competitions/9320"
+  deadline: "2026-12-07T23:59+09:00"   # 예선 기획안 PDF 제출 마감
+  finals: "2026-12-18 ~ 2026-12-19"     # 본선 무박 2일, KT&G 상상플래닛(성수)
+  last_updated: "2026-11-27"
+
+# 폴더 계약. 새 폴더를 만들면 여기에 먼저 적는다.
+folders:
+  # 1) 산출물 흐름 (번호 순서가 작업 순서)
+  "00_제출/예선": "예선 기획안 최종 PDF (팀명_서비스명_예선기획안.pdf, 8쪽 이내)"
+  "00_제출/본선": "본선 발표 자료와 시연 링크"
+  "01_전략": "주제(01 골목 연결 / 02 공공 상생 / 03 청년라이프&홍보) 선택과 문제 후보 비교"
+  "02_제품": "서비스 정의, 이용 시나리오, 화면 목업"
+  "03_에이전트": "조사·점검용 프롬프트와 에이전트 설계"
+  "04_아키텍처": "데이터 흐름, 시스템 구성, 실증(시범 운영) 계획"
+  "05_리서치": "날짜가 붙은 리서치 보고서"
+  "05_리서치/research_notes": "딥리서치 갈래별 원본 노트"
+  "05_리서치/reports": "딥리서치 종합 보고서 원본"
+  "06_증빙/데이터_라이선스": "데이터셋별 공공누리 조건 화면 캡처"
+  "06_증빙/문의_답변": "대회 Q&A 탭 문의와 답변 기록"
+  "07_원천/요강": "대회 페이지·규칙·공지·기획안 서식 원본"
+  "07_원천/정책문서": "서울시 야간경제 정책 원문"
+  "08_본선": "무박 2일 개발 계획, 발표 준비"
+  "_체계": "작업 체계 메모"
+  # 09~12는 하네스 폴더. 번호 폴더 아래 이름은 코드 import를 위해 영어로 둔다.
+  # 09) 데이터 계층 (09_데이터/README.md 참조)
+  "09_데이터/catalog": "데이터셋 등록부 datasets.yaml (데이터의 단일 기준)"
+  "09_데이터/raw": "받은 그대로의 원자료. 출처/데이터셋ID/수집일 폴더로 보관하고 고치지 않는다"
+  "09_데이터/interim": "정제 중간 결과 (다시 만들 수 있는 것)"
+  "09_데이터/processed": "서비스와 기획안에 쓰는 최종 표"
+  "09_데이터/samples": "저장소에 올리는 소량 표본 (테스트·시연용)"
+  # 10) 구현 (Working MVP가 심사 대상)
+  "10_구현/src/collectors": "Open API 수집기 (데이터셋 하나당 파일 하나)"
+  "10_구현/src/pipeline": "raw → interim → processed 변환"
+  "10_구현/src/service": "MVP 서비스 코드 (스택은 주제 확정 후 결정)"
+  "10_구현/scripts": "수집·변환을 실행하는 진입 스크립트"
+  "10_구현/tests": "수집기와 변환 검증"
+  "10_구현/notebooks": "탐색 분석"
+  "10_구현/prompts": "서비스에 들어가는 프롬프트"
+  "10_구현/static": "이미지 등 정적 자원"
+  # 11) 실험 (저장소 제외)
+  "11_실험/experiments": "실험 결과"
+  "11_실험/artifacts": "빌드·모델 등 생성물"
+  # 12) 기준 문서
+  "12_기준/docs": "요강 분석, 출처 기록, 변경 기록"
+  "12_기준/rules": "규정 준수 규칙, 데이터 규칙"
+  "12_기준/evals": "기획안 점검 기준"
+
+artifacts:
+  competition_analysis: "12_기준/docs/01_competition_analysis.md"
+  source_log: "12_기준/docs/00_source-log.md"
+  change_log: "12_기준/docs/11_change-log.md"
+  dataset_catalog: "09_데이터/catalog/datasets.yaml"
+  research_report_round1: "05_리서치/reports/서울 야간경제 해커톤 주제 선정.md"   # 2026-11-28, 노트는 05_리서치/research_notes/서울 야간경제 해커톤 주제 선정/
+  research_report_round2: "05_리서치/reports/야간경제 문제 정의와 유사대회.md"   # 2026-11-28, 1차를 정정·보강. 어긋나면 2차를 따른다
+  research_report_round3_business: "05_리서치/reports/서울 골목연결 서비스 사업성.md"   # 2026-11-28, 주제 01 A안·B안 사업성
+  execution_plan: "12_기준/docs/04_execution_plan.md"   # 2026-11-28 v2, 예선 중 프로토타입 완성 기준 (제안)
+  # 아래는 주제 확정 후 작성
+  cps: "12_기준/docs/02_cps.md"
+  proposal_outline: "12_기준/docs/03_proposal_outline.md"
+
+rules:
+  compliance: "12_기준/rules/compliance-rules.md"
+  data: "12_기준/rules/data-rules.md"
+
+evals:
+  rubric: "12_기준/evals/rubric.md"
+
+quality_gates:
+  team_registered_on_contest_page: false
+  proposal_template_copied: false
+  topic_selected: false
+  problem_statement_confirmed: false
+  seoul_opendata_dataset_confirmed: false      # 열린데이터광장 1종 이상 (필수)
+  two_or_more_datasets_combined: false          # 2종 이상 결합 (권장)
+  dataset_licenses_checked: false
+  pilot_plan_written: false                     # 장소·기간·성과 지표
+  proposal_within_8_pages: false
+  pledge_checked_and_signed: false              # 서식 '10. 확인 및 서약'
+  prototype_feature_freeze_passed: false        # 04_execution_plan.md 2절 F1~F6·F9, 12/4 22:00
+  prototype_results_in_proposal: false          # 화면 캡처·확산 그래프·백테스트 표가 기획안에 들어감
+  rubric_passed: false
+  submitted: false
+
+risks:
+  - id: "R-001"
+    status: "open"
+    risk: "생활인구(250m 격자)는 최근 2개월 자료만 제공된다. 계절·행사 비교가 필요한 아이디어는 근거가 부족해진다."
+    control: "필요하면 지금부터 주기적으로 받아 09_데이터/raw에 수집일별로 쌓는다. 장기 추세는 다른 데이터로 보완한다."
+  - id: "R-002"
+    status: "open"
+    risk: "상권분석 추정매출은 2021년 이후 자료만 있다."
+    control: "코로나 이전 비교를 전제로 한 주장은 쓰지 않는다."
+  - id: "R-003"
+    status: "open"
+    risk: "데이터셋마다 공공누리 조건이 달라 상업적 이용이나 변경이 막힌 것이 있을 수 있다."
+    control: "쓰기로 정한 데이터셋은 조건을 직접 확인해 datasets.yaml과 06_증빙/데이터_라이선스에 남긴다."
+  - id: "R-004"
+    status: "open"
+    risk: "본선 평가 기준과 세부 일정이 아직 공개되지 않았다."
+    control: "대회 페이지 공지를 확인하고 바뀐 내용은 12_기준/docs/11_change-log.md에 적는다."
+  - id: "R-005"
+    status: "open"
+    risk: "팀에 개발 가능 인원이 1명 이상 있어야 한다. 팀 구성이 아직 정해지지 않았다."
+    control: "팀 구성과 대회 페이지 팀 등록을 12/7 전에 끝낸다."
+  - id: "R-006"
+    status: "open"
+    risk: "실시간 도시데이터는 과거 값을 보관하지 않는다. 예측 모델에 쓸 이력이 없다."
+    control: "11/29부터 대상 장소를 10~15분 간격으로 직접 수집한다(공지 260: 미리 수집한 데이터 사용 가능, 출처·수집 기간 명시)."
+  - id: "R-007"
+    status: "open"
+    risk: "서울시 25개 구 공용 빅데이터 분석 시스템과 신한카드 축제 효과 진단 솔루션이 B안과 겹친다."
+    control: "종료 후 30~90분 시간 해상도, 거리별 감소 지표, 상인 화면, 개입+측정 결합으로 차별화하고 신한 솔루션 범위를 확인한다."
+
+decisions:
+  - id: "D-001"
+    date: "2026-11-27"
+    decision: "하나은행 공모전 하네스와 같은 뼈대(00_제출~08_본선)를 쓰고, 하네스 폴더도 번호 체계로 묶는다(09_데이터, 10_구현, 11_실험, 12_기준, 리서치 원본은 05_리서치 아래). 데이터는 등록부·원자료·중간·최종·표본의 다섯 층, src는 수집·변환·서비스로 나눈다."
+    rationale: "이 대회는 열린데이터 활용이 필수이고 작동하는 MVP가 심사 대상이라 데이터 출처·라이선스 추적과 구현 폴더가 실제로 쓰인다."
+  - id: "D-002"
+    date: "2026-11-28"
+    status: "proposed"
+    decision: "주제 01 골목 연결. B안(상인 유입 예보 + 행사→골목 확산 측정)을 중심에 두고 AI 에이전트 팀(수집·예측 엔진·상인 코치·분산 안내·측정 리포트)으로 구현한다. A안(방문 인증·보상)은 서울페이+·본선 모의화폐를 쓰는 측정 실험 장치로만 붙인다. 실행 계획은 12_기준/docs/04_execution_plan.md."
+    rationale: "세 차례 조사 결과(05_리서치/reports). 시 원문 진단·측정 요구와 맞고, A안 단독은 지불 주체가 약하다. 조사자 권고이며 팀 확정 전이다."
+
+open_questions:
+  - id: "Q-001"
+    question: "세 주제 중 어느 것으로 낼 것인가?"
+    owner: "팀"
+  - id: "Q-002"
+    question: "팀 구성(인원, 개발 담당)과 팀명은?"
+    owner: "팀"
+  - id: "Q-003"
+    question: "참가 신청 후에만 보이는 데이터 다운로드 탭에는 무엇이 있는가?"
+    owner: "팀 (참가 신청 후 확인)"
+  - id: "Q-004"
+    question: "공지 260번과 Q&A 탭에 추가 조건이 있는가?"
+    owner: "팀"
+  - id: "Q-005"
+    question: "기획안 서식의 1~10번 항목 구성은 어떻게 되는가? (서식 사본을 받아 07_원천/요강에 보관)"
+    owner: "팀"

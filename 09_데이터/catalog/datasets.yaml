@@ -1,0 +1,122 @@
+# 데이터셋 등록부. 데이터를 받기 전에 여기에 먼저 적는다.
+#
+# status: candidate(대회가 추천, 아직 안 씀) / selected(쓰기로 함) / in_use(수집 완료) / dropped(안 씀)
+# access: file(파일 내려받기) / openapi(인증키 호출) / 미확인
+# license, url, api_service 는 열린데이터광장 해당 페이지를 직접 열어 확인한 뒤 채운다.
+#   확인 전에는 "미확인"으로 두고 추측해서 적지 않는다.
+#
+# 아래 목록은 대회 데이터 탭(https://aifactory.space/ko/competitions/9320/data)의 추천 데이터셋이다(2026-11-27 확인).
+# 추천은 예시이며 열린데이터광장의 다른 데이터도 쓸 수 있다.
+
+datasets:
+  # 주제 01 골목 연결 / 주제 03 청년라이프&홍보 공통
+  - id: living_pop_250m
+    name: "행정동별 서울 생활인구 (250m 격자)"
+    source: seoul_opendata
+    themes: ["01", "03"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: "기존 행정동 단위 생활인구(내국인)는 2026-07-31 이후 생산 종료, 이 데이터로 대체. 최근 2개월 자료만 제공"
+  - id: realtime_citydata
+    name: "서울시 실시간 도시데이터"
+    source: seoul_opendata
+    themes: ["01"]
+    status: candidate
+    access: openapi
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: realtime_citydata_en
+    name: "서울시 실시간 도시데이터 (영문)"
+    source: seoul_opendata
+    themes: ["03"]
+    status: candidate
+    access: openapi
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: culture_events
+    name: "서울시 문화행사 정보"
+    source: seoul_opendata
+    themes: ["01", "03"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: sales_by_district
+    name: "상권분석서비스 (추정매출-상권)"
+    source: seoul_opendata
+    themes: ["01"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: "2021년 이후 자료만 제공"
+  - id: night_view_spots
+    name: "서울시 야경명소 정보"
+    source: seoul_opendata
+    themes: ["03"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+
+  # 주제 02 공공 상생
+  - id: subway_first_last
+    name: "지하철 첫차·막차 정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: bus_stop_first_last
+    name: "정류소별 첫차·막차 예정시간"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: transit_ridership
+    name: "지하철·버스 승하차 인원"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: ddareungi
+    name: "따릉이 대여소·실시간 정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: street_trash_bins
+    name: "가로휴지통 설치정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: road_noise
+    name: "도로교통 소음 측정정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
