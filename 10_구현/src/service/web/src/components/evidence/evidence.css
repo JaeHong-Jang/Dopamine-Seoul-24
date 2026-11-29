@@ -1,0 +1,82 @@
+/* 근거 표시 부품 */
+.numchip-wrap {
+  position: relative;
+  display: inline;
+}
+
+.numchip {
+  display: inline;
+  padding: 0 3px;
+  margin: 0 1px;
+  border: 0;
+  border-bottom: 1.5px solid var(--forecast);
+  border-radius: 3px;
+  background: rgba(245, 184, 61, 0.08);
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur) var(--ease);
+}
+
+.numchip:hover {
+  background: rgba(245, 184, 61, 0.24);
+}
+
+.numchip-pop {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(100% + 6px);
+  z-index: 20;
+  width: max-content;
+  max-width: min(210px, 68vw);
+  padding: 8px 10px;
+  border-radius: var(--r-chip);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+.written-by {
+  display: inline-block;
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.kind-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+html.present .kind-tag {
+  font-size: var(--fs-caption);
+}
+
+.kind-measured {
+  background: #e8e8ed;
+  color: var(--ink);
+}
+
+.kind-forecast {
+  background: rgba(245, 184, 61, 0.22);
+  color: #6b4a00;
+}
+
+.kind-assumption {
+  background: #ececf8;
+  color: #3d3d7a;
+}
+
+.kind-sample {
+  background: var(--warn-soft);
+  color: #5c4300;
+}

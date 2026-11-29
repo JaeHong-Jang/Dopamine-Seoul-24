@@ -59,6 +59,7 @@ artifacts:
   research_report_round2: "05_리서치/reports/야간경제 문제 정의와 유사대회.md"   # 2026-11-28, 1차를 정정·보강. 어긋나면 2차를 따른다
   research_report_round3_business: "05_리서치/reports/서울 골목연결 서비스 사업성.md"   # 2026-11-28, 주제 01 A안·B안 사업성
   execution_plan: "12_기준/docs/04_execution_plan.md"   # 2026-11-28 v2, 예선 중 프로토타입 완성 기준 (제안)
+  web_design: "02_제품/01_웹사이트_설계.md"   # 2026-11-29, 화면 구성·디자인 규칙·심사 동선의 기준 (제안)
   # 아래는 주제 확정 후 작성
   cps: "12_기준/docs/02_cps.md"
   proposal_outline: "12_기준/docs/03_proposal_outline.md"

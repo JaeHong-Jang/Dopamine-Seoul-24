@@ -1,0 +1,322 @@
+/* 차트 공용 */
+.chart {
+  margin: 0;
+}
+
+.chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 26px;
+  margin-bottom: var(--s-2);
+  padding: 4px 10px;
+  border-radius: var(--r-chip);
+  background: var(--bg-alt);
+  font-size: var(--fs-caption);
+  color: var(--ink);
+}
+
+.card-alt .chart-readout {
+  background: var(--bg);
+}
+
+.cr-hint {
+  color: var(--ink-2);
+}
+
+.cr-delta {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.cr-delta.up {
+  color: var(--warn);
+}
+
+.tb-col {
+  cursor: pointer;
+}
+
+.tb-hover-bg {
+  fill: rgba(29, 29, 31, 0.06);
+}
+
+.tb-col.is-hover .bar {
+  fill: #d9950b;
+}
+
+.lc-cross-line {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.lc-dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.lc-dot-measured {
+  fill: var(--measured);
+}
+
+.lc-dot-forecast {
+  fill: var(--forecast);
+}
+
+.lc-dot-accent {
+  fill: var(--action);
+}
+
+.lc-dot-baseline {
+  fill: var(--baseline);
+}
+
+.lc-dot-muted {
+  fill: #86868b;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart .tick {
+  font-size: 12px;
+  fill: var(--ink-2);
+  font-family: var(--font);
+}
+
+html.present .chart .tick {
+  font-size: 14px;
+}
+
+.chart .tick.strong {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.chart .grid {
+  stroke: var(--line-soft);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: var(--s-2);
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+  align-items: center;
+}
+
+.legend .k {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* 시간대 꺾은선 + 신뢰 영역 */
+.timeband .band-area {
+  fill: var(--forecast-band);
+}
+
+.timeband .tb-line {
+  fill: none;
+  stroke: var(--forecast);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.timeband .tb-pt {
+  fill: var(--bg);
+  stroke: var(--forecast);
+  stroke-width: 2.2;
+}
+
+.timeband .tb-pt.is-hover {
+  fill: var(--forecast);
+  stroke: #fff;
+  stroke-width: 2.4;
+}
+
+.timeband .tb-base-pt {
+  fill: var(--baseline);
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.timeband .hi {
+  fill: var(--action-soft);
+}
+
+.timeband .tb-hi-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--action);
+  font-family: var(--font);
+}
+
+html.present .timeband .tb-hi-lbl {
+  font-size: 14px;
+}
+
+.timeband .baseline {
+  fill: none;
+  stroke: var(--baseline);
+  stroke-width: 1.7;
+  stroke-dasharray: 4 4;
+}
+
+.k-bar {
+  background: var(--forecast);
+}
+
+.k-band {
+  background: rgba(232, 119, 46, 0.25);
+}
+
+.k-base {
+  height: 0 !important;
+  border-top: 2px dashed var(--baseline);
+}
+
+/* 선 그래프 */
+.ln {
+  fill: none;
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ln-measured {
+  stroke: var(--measured);
+}
+
+.ln-forecast {
+  stroke: var(--forecast);
+  stroke-width: 3;
+}
+
+.ln-baseline {
+  stroke: var(--baseline);
+  stroke-dasharray: 4 4;
+}
+
+.ln-accent {
+  stroke: var(--action);
+}
+
+.ln-muted {
+  stroke: #c7c7cc;
+}
+
+.k-ln-measured {
+  background: var(--measured);
+  height: 3px !important;
+}
+
+.k-ln-forecast {
+  background: var(--forecast);
+  height: 3px !important;
+}
+
+.k-ln-baseline {
+  height: 0 !important;
+  border-top: 2px dashed var(--baseline);
+}
+
+.k-ln-accent {
+  background: var(--action);
+  height: 3px !important;
+}
+
+.k-ln-muted {
+  background: #c7c7cc;
+  height: 3px !important;
+}
+
+.linechart .threshold {
+  stroke: var(--bad);
+  stroke-dasharray: 6 4;
+}
+
+.linechart .marker {
+  stroke: var(--ink-3);
+  stroke-dasharray: 2 3;
+}
+
+/* 거리별 막대 */
+.bandbars {
+  display: grid;
+  gap: 10px;
+}
+
+.bb-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 64px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-small);
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border-radius: var(--r-chip);
+  transition: background var(--dur) var(--ease);
+}
+
+.bb-row.interactive {
+  cursor: pointer;
+}
+
+.bb-row.interactive:hover,
+.bb-row.active {
+  background: rgba(245, 184, 61, 0.14);
+}
+
+.bb-label {
+  color: var(--ink-2);
+}
+
+.bb-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bg-alt);
+  overflow: hidden;
+}
+
+.bb-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--forecast);
+  transition: width var(--dur) var(--ease);
+}
+
+.bb-fill.neg {
+  background: var(--down-1);
+}
+
+.bb-val {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.bandbars.dark .bb-label {
+  color: var(--night-ink-2);
+}
+
+.bandbars.dark .bb-track {
+  background: var(--night-line);
+}
+
+.bandbars.dark .bb-val {
+  color: var(--night-ink);
+}

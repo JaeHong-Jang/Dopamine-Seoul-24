@@ -1,0 +1,123 @@
+/* 데이터·검증 화면 */
+.data-page {
+  padding-top: var(--s-10);
+  padding-bottom: var(--s-16);
+  display: grid;
+  gap: var(--s-5);
+}
+
+.data-page .d-head {
+  margin-bottom: var(--s-3);
+}
+
+.dp-sec {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+.dp-sec .card-title {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+  margin-bottom: var(--s-2);
+}
+
+.tbl-wrap {
+  overflow-x: auto;
+}
+
+.dp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-5);
+}
+
+.dp-dl {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+
+.dp-dl div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: var(--s-3);
+}
+
+.dp-dl dt {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.dp-dl dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dp-limits {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.dp-live-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.dp-key-form {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.dp-key-form input {
+  flex: 1;
+  min-width: 240px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-small);
+}
+
+.dp-err {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--fs-small);
+}
+
+.dp-live-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.dp-live-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  gap: 4px;
+}
+
+.dp-live-box strong {
+  font-size: 1rem;
+  color: var(--action);
+}
+
+@media (max-width: 1024px) {
+  .dp-grid,
+  .dp-live-grid {
+    grid-template-columns: 1fr;
+  }
+}

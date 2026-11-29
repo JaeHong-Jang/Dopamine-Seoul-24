@@ -1,0 +1,97 @@
+/* 시간 막대 (밤 패널 위) */
+.tslider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--night-ink);
+}
+
+.ts-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ts-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ts-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+
+.ts-time {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.ts-rel {
+  font-size: var(--fs-small);
+  color: var(--up-4);
+  font-weight: 600;
+}
+
+.ts-track {
+  position: relative;
+  margin-top: 6px;
+}
+
+.ts-track input {
+  width: 100%;
+  accent-color: var(--up-4);
+  height: 28px;
+  margin: 0;
+}
+
+.ts-end {
+  position: absolute;
+  top: -2px;
+  height: 32px;
+  border-left: 2px dashed rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.ts-end span {
+  position: absolute;
+  top: 34px;
+  left: 4px;
+  font-size: var(--fs-caption);
+  color: var(--night-ink-2);
+  white-space: nowrap;
+}
+
+.ts-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-caption);
+  color: var(--night-ink-2);
+}
+
+.ts-speed {
+  background: var(--night-line);
+}
+
+.ts-speed button {
+  color: var(--night-ink-2);
+}
+
+.ts-speed button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+}
+
+@media (max-width: 734px) {
+  .ts-speed {
+    display: none;
+  }
+}

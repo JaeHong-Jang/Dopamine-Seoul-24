@@ -1,0 +1,274 @@
+/* 전역 기본 스타일과 공용 부품 클래스 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--action);
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-feature-settings: normal;
+  letter-spacing: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.caption {
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* 버튼: 알약형. 화면당 채운 버튼은 하나 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--action);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--action-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--action);
+  border-color: var(--action);
+}
+
+.btn-ghost:hover {
+  background: var(--action-soft);
+}
+
+.btn-quiet {
+  background: var(--bg-alt);
+  color: var(--ink);
+}
+
+.btn-quiet:hover {
+  background: var(--line-soft);
+}
+
+.on-night .btn-ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.on-night .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 카드 */
+.card {
+  background: var(--bg);
+  border-radius: var(--r-card);
+  padding: var(--s-6);
+}
+
+.card-alt {
+  background: var(--bg-alt);
+}
+
+/* 분할 단추 (세그먼트) */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--bg-alt);
+  gap: 2px;
+}
+
+.seg button {
+  min-height: 36px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 여러 화면이 함께 쓰는 제목·표 (구청 화면 CSS는 늦게 불러오므로 여기에 둔다) */
+.eyebrow-dark {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.d-page {
+  padding-top: var(--s-10);
+  padding-bottom: var(--s-16);
+}
+
+.d-head {
+  margin-bottom: var(--s-8);
+  display: grid;
+  gap: var(--s-2);
+}
+
+.d-head .eyebrow-dark {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.d-title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.d-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: var(--s-5);
+  margin-bottom: var(--s-5);
+}
+
+.card-title {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  margin-bottom: var(--s-4);
+}
+
+.small {
+  font-size: var(--fs-small);
+}
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+}
+
+.tbl th,
+.tbl td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  font-weight: 400;
+}
+
+.tbl thead th {
+  color: var(--ink-2);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.tbl tbody th {
+  font-weight: 600;
+}
+
+.tbl td.strong,
+.tbl .strong {
+  font-weight: 700;
+}
+
+.tbl tr[aria-selected='true'] {
+  background: var(--bg);
+}
+
+.tbl tbody tr {
+  cursor: pointer;
+}
+
+.tbl-plain tbody tr {
+  cursor: default;
+}
+
+.linklike {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  min-height: 32px;
+}
+

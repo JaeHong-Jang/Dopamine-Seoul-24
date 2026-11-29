@@ -1,0 +1,129 @@
+/* 리포트 한 장: 화면에서는 회색 바탕 위 흰 종이, 인쇄하면 종이만 */
+.report {
+  background: var(--bg-alt);
+  padding: var(--s-6) 0 var(--s-16);
+}
+
+.report-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--s-5);
+}
+
+.sheet {
+  max-width: 880px;
+  margin: 0 auto;
+  background: var(--bg);
+  border-radius: var(--r-card);
+  padding: var(--s-12) var(--s-12);
+  display: grid;
+  gap: var(--s-10);
+}
+
+.sheet-title {
+  font-size: var(--fs-section);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 6px 0;
+}
+
+.sheet-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-6);
+  padding: var(--s-6) 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.kpi-label {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.kpi-val {
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+.sheet-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+  align-items: start;
+}
+
+.sheet-map .minigrid {
+  border-radius: var(--r-panel);
+}
+
+.sheet-h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin-bottom: var(--s-3);
+}
+
+.sheet-advice ol,
+.sheet-method ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.sheet-method {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+@media (max-width: 734px) {
+  .sheet {
+    padding: var(--s-8) var(--s-5);
+    border-radius: 0;
+  }
+
+  .sheet-kpis,
+  .sheet-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .no-print,
+  .source-strip {
+    display: none !important;
+  }
+
+  .report {
+    padding: 0;
+    background: #fff;
+  }
+
+  .sheet {
+    padding: 0;
+    gap: 18px;
+    max-width: none;
+  }
+
+  .sheet-title {
+    font-size: 26px;
+  }
+
+  .kpi-val {
+    font-size: 26px;
+  }
+}

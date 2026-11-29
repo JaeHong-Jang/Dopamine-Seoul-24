@@ -1,0 +1,108 @@
+/* 디자인 토큰: 밤 골목길 사진 컨셉 — 딥 가로수 그린(#1f3d2f) + 웜 스톤 보도블록(#f6f5f0) + 가로등 웜골드(#d69838) */
+:root {
+  /* 글자·선 (밤나무 차콜 + 웜스톤 그레이) */
+  --ink: #1a221d;
+  --ink-2: #545b54;
+  --ink-3: #848980;
+  --line: #d6d3c9;
+  --line-soft: #e7e4dc;
+
+  /* 바탕: 순백 카드 + 웜 스톤 보도블록 캔버스 */
+  --bg: #ffffff;
+  --bg-alt: #f5f4ef;
+
+  /* 밤 바탕: 지도 카드 내부 전용 (사진 속 깊은 밤하늘 + 숲 그늘) */
+  --night: #121716;
+  --night-2: #19211f;
+  --night-line: #28332f;
+  --night-ink: #f5f4ef;
+  --night-ink-2: #a7b0a9;
+
+  /* 브랜드 주행동색: 밤 가로수 딥 포레스트 그린 */
+  --action: #1f4b38;
+  --action-hover: #173a2b;
+  --action-soft: #eaf2ee;
+
+  /* 데이터 색: 나무 사이 따뜻한 전구·가로등 불빛 5단계 */
+  --up-1: #4d452c;
+  --up-2: #8a6d33;
+  --up-3: #c48e35;
+  --up-4: #e5b24d;
+  --up-5: #fff0b8;
+  --down-1: #495755;
+  --forecast: #c98a2c;
+  --forecast-band: rgba(201, 138, 44, 0.16);
+  --measured: #1f4b38;
+  --baseline: #8e968f;
+
+  /* 상태색 */
+  --ok: #1f6b4b;
+  --ok-soft: #e8f3ed;
+  --warn: #9c6518;
+  --warn-soft: #fdf4e3;
+  --bad: #c43c3c;
+
+  /* 글꼴 */
+  --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 글자 크기 */
+  --fs-hero: 4rem;
+  --fs-section: 3rem;
+  --fs-title: 1.75rem;
+  --fs-lead: 1.25rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-caption: 0.8125rem;
+
+  /* 둥글기 */
+  --r-card: 18px;
+  --r-panel: 12px;
+  --r-chip: 8px;
+  --r-pill: 980px;
+
+  /* 간격 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --section-y: 128px;
+  --gutter: 88px;
+  --content-max: 1120px;
+
+  /* 터치 영역 */
+  --tap: 44px;
+  --tap-merchant: 48px;
+
+  /* 움직임 */
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --dur: 180ms;
+}
+
+@media (max-width: 734px) {
+  :root {
+    --fs-hero: 2.5rem;
+    --fs-section: 2rem;
+    --fs-title: 1.5rem;
+    --fs-lead: 1.125rem;
+    --section-y: 80px;
+    --gutter: 20px;
+  }
+}
+
+html.present {
+  font-size: 112.5%;
+  --fs-caption: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur: 0ms;
+  }
+}

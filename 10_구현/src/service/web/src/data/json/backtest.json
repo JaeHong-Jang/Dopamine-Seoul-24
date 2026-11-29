@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "kind": "sample",
+  "generatedAt": "2026-11-29T00:00:00+09:00",
+  "note": "화면 개발용 예시 데이터입니다. 실제 측정값이 아니며 파이프라인 결과로 교체합니다."
+ },
+ "metric": "MAE (명/30분, 골목 통행 인원)",
+ "eventsEvaluated": 12,
+ "period": "2023-01 ~ 2026-10 (예시)",
+ "models": [
+  {
+   "id": "baseline",
+   "name": "기준 모델 (같은 요일·시간대 평균)",
+   "mae": 38.2,
+   "coverage80": null
+  },
+  {
+   "id": "improved",
+   "name": "개선 모델 (행사·거리·시간 특성 + 부스팅)",
+   "mae": 24.7,
+   "coverage80": 0.81
+  }
+ ]
+}
