@@ -256,6 +256,7 @@ export function GridMap(props: Props) {
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
+      localIdeographFontFamily: "'Pretendard Variable', 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif",
       maxZoom: 17.5,
       minZoom: 12.5,
     });
@@ -263,6 +264,20 @@ export function GridMap(props: Props) {
     m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 
     m.on('load', () => {
+      // OpenFreeMap 무료 벡터 지도의 라벨을 한국어(name:ko -> name)로 자동 전환 (VWorld 키 없이도 한국어 지도 표시)
+      if (spec.kind === 'style-url') {
+        for (const layer of m.getStyle().layers ?? []) {
+          if (layer.type !== 'symbol') continue;
+          const tf = m.getLayoutProperty(layer.id, 'text-field');
+          if (tf) {
+            try {
+              m.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', 'name:ko'], ['get', 'name']]);
+            } catch {
+              // 일부 번호판·아이콘 레이어 무시
+            }
+          }
+        }
+      }
       const firstSymbol = spec.kind === 'style-url' ? m.getStyle().layers?.find((l) => l.type === 'symbol')?.id : undefined;
 
       // 오프라인 전용 밤 숲·도로·청계천 벡터
