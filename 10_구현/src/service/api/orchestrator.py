@@ -11,6 +11,7 @@ from typing import Any, AsyncGenerator
 from .data_loader import load_bundle
 from .engine import signed_pct
 from .ollama_client import discover_ollama, ollama_chat
+from .seoul_openapi import fetch_seoul_live
 from .tools import (
     tool_check_station_congestion,
     tool_collect_city_status,
@@ -359,6 +360,25 @@ def answer_merchant_question(
         allowed_specs["detourTo"] = (str(dr["windowTo"]), "역 혼잡 종료 시각")
         allowed_specs["detourPeak"] = (f"{_num(dr['peakExits'])}명", "역 10분 최대 하차 인원")
 
+    # 서울시 실시간 Open API 연결 시 실제 기온·혼잡도·추정 인구도 근거 수치에 추가
+    seoul_snap = fetch_seoul_live()
+    seoul_ctx_line = ""
+    if seoul_snap.get("connected") and seoul_snap.get("citydata"):
+        cd = seoul_snap["citydata"]
+        if cd.get("ppltnMin") is not None:
+            allowed_specs["liveMin"] = (f"{_num(cd['ppltnMin'])}명", "서울시 실시간 도시데이터 · 최소 추정 인구")
+        if cd.get("ppltnMax") is not None:
+            allowed_specs["liveMax"] = (f"{_num(cd['ppltnMax'])}명", "서울시 실시간 도시데이터 · 최대 추정 인구")
+        if cd.get("temp") is not None:
+            allowed_specs["liveTemp"] = (f"{cd['temp']}°C", "서울시 실시간 도시데이터 · 현재 기온")
+        ddp_ev_names = ", ".join(e["title"] for e in (cd.get("ddpEvents") or [])[:2])
+        seoul_ctx_line = (
+            f"\n[서울시 실시간 도시데이터 실측 ({cd.get('ppltnTime')})]\n"
+            f"- {cd['areaName']} 현재 혼잡도: {cd['congestLevel']}, 추정 인구 {_num(cd.get('ppltnMin') or 0)}~{_num(cd.get('ppltnMax') or 0)}명\n"
+            f"- 현재 기온: {cd.get('temp')}°C (강수: {cd.get('precipitation') or '없음'}, 미세먼지: {cd.get('pm25Index') or '정보 없음'})\n"
+            + (f"- DDP 실시간 진행 행사: {ddp_ev_names}\n" if ddp_ev_names else "")
+        )
+
     allowed = {k: v[0] for k, v in allowed_specs.items()}
 
     # 1) Ollama 라이브 모드 우선 시도 (자유 질문·재고·우회·연장 모두 대응 + 숫자 환각 게이트)
@@ -389,7 +409,8 @@ def answer_merchant_question(
             f"- 가장 붐비는 30분: {allowed['peakTime']}~{allowed['peakEnd']} (약 {allowed['peakP50']}, 범위 {allowed['peakP10']}~{allowed['peakP90']})\n"
             f"- 저녁~자정 누적 통행: {allowed['totalP50']} ({usual_day} {allowed['totalBaseline']} 대비 {allowed['vsBaselinePct']})\n"
             f"- 지난 행사({mr['eventName']}) 실측 최대: {allowed['pastTime']} 기준 평소 대비 {allowed['pastPeak']}\n"
-            f"{detour_line}\n\n"
+            f"{detour_line}"
+            f"{seoul_ctx_line}\n\n"
             f"[사장님 질문] {q}"
         )
         llm = ollama_chat(sys_prompt, user_prompt, model=active_model, temperature=0.2, num_predict=240, timeout=35.0)

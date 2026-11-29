@@ -1463,6 +1463,142 @@
   font-weight: 600;
 }
 
+.pf-toggles {
+  display: grid;
+  gap: 6px;
+}
+
+.pf-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pf-cmp-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-alt);
+  display: grid;
+  gap: 2px;
+}
+
+.pf-cmp-box.active {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+
+.pf-cmp-box span,
+.pf-cmp-box small {
+  font-size: var(--fs-caption);
+  color: var(--ink-2);
+}
+
+.pf-cmp-box strong {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.pf-cmp-box strong.pos {
+  color: var(--action);
+}
+
+.pf-cmp-box strong.neg {
+  color: var(--bad);
+}
+
+/* 현장 진입 채널 배너 (카카오 알림톡 / DDP 출구 QR) */
+.channel-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line-soft);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.channel-strip p {
+  margin: 0;
+  flex: 1;
+  min-width: 240px;
+}
+
+.channel-strip code {
+  font-size: var(--fs-caption);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--bg-alt);
+  color: var(--ink);
+}
+
+.ch-badge {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+
+.ch-badge.kakao {
+  background: #fef1b8;
+  color: #4f3a00;
+}
+
+.ch-badge.qr {
+  background: var(--action);
+  color: #fff0b8;
+}
+
+/* 야간 특화 막차·안심 귀가 스트립 */
+.night-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ns-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-alt);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  gap: 2px;
+}
+
+.ns-k,
+.ns-item small {
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+.ns-item strong {
+  font-size: 0.98rem;
+  color: var(--action);
+}
+
+.pass-qr-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.pass-qr {
+  flex: none;
+  border-radius: 8px;
+}
+
+.pass-qr-info {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
 /* 시민 야간 가이드 · 밤패스 */
 .citizen-wrap {
   display: grid;
@@ -1743,7 +1879,9 @@
   }
 
   .detour-compare,
-  .pf-kpis {
+  .pf-kpis,
+  .pf-compare,
+  .night-strip {
     grid-template-columns: 1fr;
   }
 }

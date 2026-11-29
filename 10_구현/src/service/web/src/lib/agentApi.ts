@@ -64,6 +64,13 @@ export function formatBackendBadge(st: BackendStatus): string {
 
 // Vite 프록시(/api) 우선 시도 후, 정적 preview 서버 환경에서는 FastAPI 직접 주소(http://127.0.0.1:8000)로 자동 폴백
 let resolvedApiBase = '';
+let baseChecked = false;
+
+async function ensureApiBase(): Promise<string> {
+  if (baseChecked || isOfflineMapForced()) return resolvedApiBase;
+  await checkBackendHealth();
+  return resolvedApiBase;
+}
 
 async function probeHealth(base: string): Promise<BackendStatus | null> {
   const ctrl = new AbortController();
@@ -96,9 +103,11 @@ export async function checkBackendHealth(): Promise<BackendStatus> {
     const hit = await probeHealth(base);
     if (hit) {
       resolvedApiBase = base;
+      baseChecked = true;
       return hit;
     }
   }
+  baseChecked = true;
   return OFFLINE_BACKEND;
 }
 
@@ -364,9 +373,12 @@ export interface SeoulLiveSnapshot {
     ppltnMin: number | null;
     ppltnMax: number | null;
     ppltnTime: string;
+    nonResidentPct?: number | null;
+    youth2030Pct?: number | null;
     temp?: string | null;
     precipitation?: string;
     pm25Index?: string;
+    ddpEvents?: { title: string; place: string; period: string }[];
   } | null;
   events: { title: string; place: string; gu: string; date: string; category: string }[];
   bikes: { stationName: string; bikesAvailable: number; rackTotal: number }[];
@@ -375,8 +387,9 @@ export interface SeoulLiveSnapshot {
 
 export async function fetchSeoulLive(refresh = false): Promise<SeoulLiveSnapshot | null> {
   if (isOfflineMapForced()) return null;
+  const base = await ensureApiBase();
   try {
-    const res = await fetch(`${resolvedApiBase}/api/seoul/live${refresh ? '?refresh=true' : ''}`);
+    const res = await fetch(`${base}/api/seoul/live${refresh ? '?refresh=true' : ''}`);
     const ctype = res.headers.get('content-type') ?? '';
     if (!res.ok || !ctype.includes('application/json')) return null;
     return await res.json();
@@ -387,8 +400,9 @@ export async function fetchSeoulLive(refresh = false): Promise<SeoulLiveSnapshot
 
 export async function saveSeoulApiKey(apiKey: string): Promise<SeoulLiveSnapshot | null> {
   if (isOfflineMapForced()) return null;
+  const base = await ensureApiBase();
   try {
-    const res = await fetch(`${resolvedApiBase}/api/seoul/key`, {
+    const res = await fetch(`${base}/api/seoul/key`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey }),
@@ -436,8 +450,9 @@ function writeLocalCommitments(items: MerchantCommitment[]) {
 export async function loadCommitments(): Promise<MerchantCommitment[]> {
   const local = readLocalCommitments();
   if (isOfflineMapForced()) return local;
+  const base = await ensureApiBase();
   try {
-    const res = await fetch(`${resolvedApiBase}/api/merchant/commitments`);
+    const res = await fetch(`${base}/api/merchant/commitments`);
     const ctype = res.headers.get('content-type') ?? '';
     if (!res.ok || !ctype.includes('application/json')) return local;
     const data = await res.json();
@@ -464,8 +479,9 @@ export async function saveCommitment(
   window.dispatchEvent(new CustomEvent('night-alley-commitments-update', { detail: nextLocal }));
 
   if (!isOfflineMapForced()) {
+    const base = await ensureApiBase();
     try {
-      const res = await fetch(`${resolvedApiBase}/api/merchant/commitments`, {
+      const res = await fetch(`${base}/api/merchant/commitments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),

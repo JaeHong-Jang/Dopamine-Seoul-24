@@ -5,8 +5,9 @@ import os
 import sys
 from pathlib import Path
 
-# 단위 테스트는 외부 Ollama 서버 상태와 무관하게 결정론적으로 검증
+# 단위 테스트는 외부 Ollama·서울시 API 서버 상태와 무관하게 결정론적으로 검증
 os.environ.setdefault("OLLAMA_DISABLED", "1")
+os.environ.setdefault("SEOUL_API_DISABLED", "1")
 
 from fastapi.testclient import TestClient
 

@@ -9,9 +9,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
 from typing import Any
 
 KST = timezone(timedelta(hours=9))
+ROOT = Path(__file__).resolve().parents[4]
 _CACHE_TTL_SEC = 120.0
 
 _runtime: dict[str, Any] = {
@@ -25,10 +27,29 @@ _runtime: dict[str, Any] = {
 _commitments: list[dict[str, Any]] = []
 
 
+def _read_dotenv_key() -> str:
+    env_file = ROOT / ".env"
+    if not env_file.exists():
+        return ""
+    try:
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("SEOUL_OPENDATA_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        return ""
+    return ""
+
+
 def get_seoul_api_key() -> str:
+    if os.getenv("SEOUL_API_DISABLED", "").strip() in ("1", "true", "yes"):
+        return ""
     if _runtime["key"]:
         return str(_runtime["key"]).strip()
-    return (os.getenv("SEOUL_OPENDATA_KEY") or os.getenv("SEOUL_OPEN_API_KEY") or "").strip()
+    env_val = (os.getenv("SEOUL_OPENDATA_KEY") or os.getenv("SEOUL_OPEN_API_KEY") or "").strip()
+    if env_val:
+        return env_val
+    return _read_dotenv_key()
 
 
 def set_seoul_api_key(key: str) -> None:
@@ -63,6 +84,21 @@ def _fetch_citydata(key: str, area: str = "동대문 관광특구") -> dict[str,
     ppl = live_list[0] if isinstance(live_list, list) and live_list else {}
     weather_list = cd.get("WEATHER_STTS") or []
     w = weather_list[0] if isinstance(weather_list, list) and weather_list else {}
+    ev_list = cd.get("EVENT_STTS") or []
+    ddp_events = [
+        {
+            "title": str(e.get("EVENT_NM") or ""),
+            "place": str(e.get("EVENT_PLACE") or ""),
+            "period": str(e.get("EVENT_PERIOD") or ""),
+        }
+        for e in (ev_list if isinstance(ev_list, list) else [])[:5]
+        if e.get("EVENT_NM")
+    ]
+    r20 = float(ppl.get("PPLTN_RATE_20") or 0)
+    r30 = float(ppl.get("PPLTN_RATE_30") or 0)
+    youth_pct = round(r20 + r30, 1) if (r20 or r30) else None
+    non_res = float(ppl["NON_RESNT_PPLTN_RATE"]) if ppl.get("NON_RESNT_PPLTN_RATE") else None
+
     return {
         "areaName": cd.get("AREA_NM") or area,
         "congestLevel": ppl.get("AREA_CONGEST_LVL") or "정보 없음",
@@ -70,9 +106,12 @@ def _fetch_citydata(key: str, area: str = "동대문 관광특구") -> dict[str,
         "ppltnMin": int(ppl["AREA_PPLTN_MIN"]) if str(ppl.get("AREA_PPLTN_MIN", "")).isdigit() else None,
         "ppltnMax": int(ppl["AREA_PPLTN_MAX"]) if str(ppl.get("AREA_PPLTN_MAX", "")).isdigit() else None,
         "ppltnTime": ppl.get("PPLTN_TIME") or "",
+        "nonResidentPct": non_res,
+        "youth2030Pct": youth_pct,
         "temp": w.get("TEMP"),
         "precipitation": w.get("PRECIPITATION") or "",
         "pm25Index": w.get("PM25_INDEX") or "",
+        "ddpEvents": ddp_events,
     }
 
 
@@ -106,21 +145,24 @@ def _fetch_bikes(key: str) -> list[dict[str, Any]]:
     if not data:
         return []
     rows = (data.get("rentBikeStatus") or {}).get("row") or []
-    keywords = ("동대문", "DDP", "광희", "신당", "장충", "을지로")
-    found: list[dict[str, Any]] = []
+    priority = ("동대문역사문화공원", "DDP", "광희", "신당", "장충", "동대문")
+    found: list[tuple[int, dict[str, Any]]] = []
     for r in rows:
         name = str(r.get("stationName") or "")
-        if any(k in name for k in keywords):
+        rank = next((i for i, k in enumerate(priority) if k in name), None)
+        if rank is not None:
             cnt_raw = str(r.get("parkingBikeTotCnt") or "0")
             rack_raw = str(r.get("rackTotCnt") or "0")
-            found.append({
-                "stationName": name,
-                "bikesAvailable": int(cnt_raw) if cnt_raw.isdigit() else 0,
-                "rackTotal": int(rack_raw) if rack_raw.isdigit() else 0,
-            })
-        if len(found) >= 5:
-            break
-    return found
+            found.append((
+                rank,
+                {
+                    "stationName": name,
+                    "bikesAvailable": int(cnt_raw) if cnt_raw.isdigit() else 0,
+                    "rackTotal": int(rack_raw) if rack_raw.isdigit() else 0,
+                },
+            ))
+    found.sort(key=lambda x: (x[0], -x[1]["bikesAvailable"]))
+    return [x[1] for x in found[:6]]
 
 
 # 서울시 Open API 실시간 스냅샷 조회 (키 미설정 시 예시 모드 안내 반환)

@@ -97,9 +97,17 @@ export function DataPage() {
               </p>
             </div>
             <div className="dp-live-box">
-              <span className="caption">중구·동대문 문화행사 API</span>
-              <strong>{seoul.events.length}건 실시간 조회</strong>
-              <p className="caption">{seoul.events[0]?.title ?? '진행 중인 인근 행사 없음'}</p>
+              <span className="caption">DDP·중구 실시간 문화행사</span>
+              <strong>
+                {seoul.citydata?.ddpEvents?.length
+                  ? `DDP ${seoul.citydata.ddpEvents.length}건 진행 중`
+                  : `${seoul.events.length}건 실시간 조회`}
+              </strong>
+              <p className="caption">
+                {seoul.citydata?.ddpEvents?.slice(0, 2).map((e) => e.title).join(' · ') ||
+                  seoul.events[0]?.title ||
+                  '진행 중인 인근 행사 없음'}
+              </p>
             </div>
           </div>
         )}
@@ -121,11 +129,29 @@ export function DataPage() {
             <tbody>
               {datasets.map((d) => (
                 <tr key={d.id}>
-                  <th scope="row">{d.name}</th>
+                  <th scope="row">
+                    <a
+                      href={`https://data.seoul.go.kr/dataList/${d.id}/S/1/datasetView.do`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {d.name}
+                    </a>
+                  </th>
                   <td className="mono">{d.id}</td>
                   <td>{d.unit}</td>
                   <td>{d.use}</td>
-                  <td className="muted">{d.license}</td>
+                  <td className="muted">
+                    {d.license}{' '}
+                    <a
+                      href={`https://data.seoul.go.kr/dataList/${d.id}/S/1/datasetView.do`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="caption"
+                    >
+                      원문 확인 ›
+                    </a>
+                  </td>
                 </tr>
               ))}
             </tbody>

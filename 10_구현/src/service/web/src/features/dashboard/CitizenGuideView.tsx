@@ -184,7 +184,18 @@ export function CitizenGuideView({
 
   return (
     <div className="citizen-wrap">
-      {/* 상단: 시민용 빠른 귀가·우회 비교 히어로 + 한/영 전환 */}
+      {/* 시민 유입 채널 명시: 앱 설치 없이 DDP 출구 전광판·바닥 사인 QR 스캔으로 즉시 진입 + 서울페이+ 제휴 PoC */}
+      <div className="channel-strip" role="note">
+        <span className="ch-badge qr">현장 QR 진입</span>
+        <p>
+          <strong>{lang === 'kr' ? '시민 무설치 유입 채널:' : 'Zero-Install Entry:'}</strong>{' '}
+          {lang === 'kr'
+            ? 'DDP 출구 전광판·바닥 유도 사인 QR을 스캔하면 바로 열리는 웹 패스입니다. 2,000원 골목 할인은 서울페이+ · 중구 야간 페스타 예산과 연계하는 PoC 모델입니다.'
+            : 'Opens instantly via DDP exit QR signage (no app download). ₩2,000 alley discount is structured as a SeoulPay+ district PoC.'}
+        </p>
+      </div>
+
+      {/* 상단: 시민용 빠른 귀가·우회 비교 히어로 + 막차 골든타임 카운트다운 + 안심귀가 배지 */}
       <section className="bento-card citizen-hero">
         <div className="bc-head">
           <div>
@@ -206,6 +217,25 @@ export function CitizenGuideView({
             <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
               English
             </button>
+          </div>
+        </div>
+
+        {/* 야간 특화: 막차 골든타임 카운트다운 & 안심·저소음 귀가 배지 */}
+        <div className="night-strip">
+          <div className="ns-item">
+            <span className="ns-k">{lang === 'kr' ? '신당역 2호선 막차' : 'Line 2 Last Train'}</span>
+            <strong className="num">23:46</strong>
+            <small>{lang === 'kr' ? '종료(21:00) 기준 166분 여유' : '166 min after event'}</small>
+          </div>
+          <div className="ns-item">
+            <span className="ns-k">{lang === 'kr' ? '심야 올빼미버스' : 'Night Owl Bus'}</span>
+            <strong className="num">N16 · N30</strong>
+            <small>{lang === 'kr' ? '00:05~03:40 광희동 정류장' : '00:05–03:40 Gwanghui Stop'}</small>
+          </div>
+          <div className="ns-item">
+            <span className="ns-k">{lang === 'kr' ? '야간 안심·상생 경로' : 'Safe & Quiet Route'}</span>
+            <strong>{lang === 'kr' ? '스마트보안등 · CCTV 밀집' : 'Well-lit CCTV Street'}</strong>
+            <small>{lang === 'kr' ? '상업 골목 우선 유도 · 주거지 22:30 저소음' : 'Commercial street priority · Quiet residential zone'}</small>
           </div>
         </div>
 
@@ -361,13 +391,40 @@ export function CitizenGuideView({
                 </button>
               </div>
               <div className="pass-code-box">
-                <span className="pass-amount">₩2,000 OFF</span>
-                <strong className="mono">{issuedPass.code}</strong>
-                <small>
-                  {lang === 'kr'
-                    ? `오늘 ${issuedPass.openUntil}까지 결제 시 제시 · 자치구 야간경제 보상 시뮬레이터 연계`
-                    : `Show at checkout before ${issuedPass.openUntil} · Linked to district incentive pilot`}
-                </small>
+                <div className="pass-qr-row">
+                  <svg className="pass-qr" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+                    <rect width="64" height="64" rx="6" fill="#fffdf7" />
+                    <rect x="6" y="6" width="16" height="16" rx="2" fill="#173a2b" />
+                    <rect x="9" y="9" width="10" height="10" rx="1" fill="#fffdf7" />
+                    <rect x="12" y="12" width="4" height="4" fill="#173a2b" />
+                    <rect x="42" y="6" width="16" height="16" rx="2" fill="#173a2b" />
+                    <rect x="45" y="9" width="10" height="10" rx="1" fill="#fffdf7" />
+                    <rect x="48" y="12" width="4" height="4" fill="#173a2b" />
+                    <rect x="6" y="42" width="16" height="16" rx="2" fill="#173a2b" />
+                    <rect x="9" y="45" width="10" height="10" rx="1" fill="#fffdf7" />
+                    <rect x="12" y="48" width="4" height="4" fill="#173a2b" />
+                    <rect x="26" y="8" width="4" height="4" fill="#173a2b" />
+                    <rect x="32" y="12" width="6" height="4" fill="#173a2b" />
+                    <rect x="26" y="20" width="8" height="4" fill="#173a2b" />
+                    <rect x="10" y="28" width="10" height="4" fill="#173a2b" />
+                    <rect x="24" y="28" width="12" height="6" fill="#173a2b" />
+                    <rect x="42" y="28" width="14" height="4" fill="#173a2b" />
+                    <rect x="28" y="40" width="6" height="6" fill="#173a2b" />
+                    <rect x="38" y="38" width="8" height="4" fill="#173a2b" />
+                    <rect x="50" y="38" width="6" height="10" fill="#173a2b" />
+                    <rect x="28" y="50" width="12" height="6" fill="#173a2b" />
+                    <rect x="44" y="52" width="12" height="4" fill="#173a2b" />
+                  </svg>
+                  <div className="pass-qr-info">
+                    <span className="pass-amount">SEOULPAY+ PoC · ₩2,000 OFF</span>
+                    <strong className="mono">{issuedPass.code}</strong>
+                    <small>
+                      {lang === 'kr'
+                        ? `오늘 ${issuedPass.openUntil}까지 매장 QR 스캔 · 서울페이+ 제휴 정산 시나리오`
+                        : `Scan at checkout before ${issuedPass.openUntil} · SeoulPay+ PoC`}
+                    </small>
+                  </div>
+                </div>
               </div>
             </section>
           )}

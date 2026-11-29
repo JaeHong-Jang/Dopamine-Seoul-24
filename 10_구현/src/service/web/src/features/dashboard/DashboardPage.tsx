@@ -6,11 +6,13 @@ import { bandSeries, peakSpillIndex, toMin } from '../../lib/analysis';
 import {
   checkBackendHealth,
   computeDetourInfo,
+  fetchSeoulLive,
   formatBackendBadge,
   OFFLINE_BACKEND,
   runAgentPipeline,
   type AgentEvent,
   type BackendStatus,
+  type SeoulLiveSnapshot,
 } from '../../lib/agentApi';
 import { deltaLegend, md, nf, signedPct } from '../../lib/format';
 import {
@@ -98,8 +100,9 @@ export function DashboardPage() {
   const [showSubway, setShowSubway] = useState(false);
   const [showDetour, setShowDetour] = useState(false);
 
-  // 백엔드 & 5단계 멀티 에이전트 실행 상태
+  // 백엔드 & 5단계 멀티 에이전트 실행 상태 + 서울시 Open API 실시간 스냅샷
   const [backend, setBackend] = useState<BackendStatus>(OFFLINE_BACKEND);
+  const [seoulLive, setSeoulLive] = useState<SeoulLiveSnapshot | null>(null);
   const [steps, setSteps] = useState<AgentStepState[]>(INITIAL_STEPS);
   const [running, setRunning] = useState(false);
   const stopRef = useRef<(() => void) | null>(null);
@@ -142,6 +145,11 @@ export function DashboardPage() {
       if (!alive) return;
       setBackend(st);
       if (event) triggerPipeline(event.id, alleyId, usualClose, st.connected);
+      if (st.connected) {
+        fetchSeoulLive().then((snap) => {
+          if (alive) setSeoulLive(snap);
+        });
+      }
     });
     const onModelChanged = (e: Event) => {
       const detail = (e as CustomEvent<BackendStatus>).detail;
@@ -255,6 +263,28 @@ export function DashboardPage() {
       {/* 탭 1: 야간 관제 지도 (Apple Bento Grid) */}
       {tab === 'map' && (
         <div className="bento-stack">
+          {/* 서울시 열린데이터광장 실시간 실측 라이브 배너 (연결 시 표시) */}
+          {seoulLive?.connected && seoulLive.citydata && (
+            <section className="seoul-live-strip" aria-label="서울시 실시간 도시데이터 실측">
+              <span className="sl-dot" aria-hidden="true" />
+              <strong>
+                실측 · {seoulLive.citydata.areaName} ({seoulLive.citydata.ppltnTime})
+              </strong>
+              <span>
+                혼잡도 <b>{seoulLive.citydata.congestLevel}</b>
+                {seoulLive.citydata.ppltnMin != null && seoulLive.citydata.ppltnMax != null
+                  ? ` · 추정 ${nf.format(seoulLive.citydata.ppltnMin)}~${nf.format(seoulLive.citydata.ppltnMax)}명`
+                  : ''}
+                {seoulLive.citydata.nonResidentPct != null ? ` (방문객 ${seoulLive.citydata.nonResidentPct}%)` : ''}
+                {seoulLive.citydata.temp ? ` · ${seoulLive.citydata.temp}°C` : ''}
+                {seoulLive.citydata.ddpEvents?.length ? ` · DDP 진행 중: ${seoulLive.citydata.ddpEvents[0].title}` : ''}
+                {seoulLive.bikes.length > 0
+                  ? ` · 인근 따릉이 ${nf.format(seoulLive.bikes.reduce((a, b) => a + b.bikesAvailable, 0))}대`
+                  : ''}
+              </span>
+            </section>
+          )}
+
           {/* 상단 4 KPI Bento 타일 (하나은행 · Apple HIG 스타일) */}
           <section className="kpi-strip" aria-label="행사 핵심 지표">
             <div className="bento-card kpi-tile">

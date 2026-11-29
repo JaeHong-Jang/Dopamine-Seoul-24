@@ -113,13 +113,16 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const tab = new URLSearchParams(search).get('tab') ?? 'map';
   const change = backtestChange();
 
-  const mainNav: NavItem[] = [
+  const b2gNav: NavItem[] = [
     { to: '/', label: '야간 관제 지도', badge: `${site.alleys.length}곳`, end: true, icon: Ic.map },
-    { to: '/?tab=coach', label: '상인 예보·손익', badge: '상인', icon: Ic.coach },
-    { to: '/?tab=citizen', label: '시민 야간 가이드', badge: '시민', icon: Ic.citizen },
     { to: '/?tab=forecast', label: '역 혼잡·우회', icon: Ic.forecast },
+    { to: '/?tab=whatif', label: '보상·PoC 시뮬레이터', icon: Ic.whatif },
     { to: '/?tab=agents', label: 'AI 에이전트 팀', badge: '5단계', icon: Ic.agents },
-    { to: '/?tab=whatif', label: '보상 시뮬레이터', icon: Ic.whatif },
+  ];
+
+  const fieldNav: NavItem[] = [
+    { to: '/?tab=coach', label: '상인 예보·손익', badge: '알림톡', icon: Ic.coach },
+    { to: '/?tab=citizen', label: '시민 야간 가이드', badge: '현장QR', icon: Ic.citizen },
   ];
 
   const subNav: NavItem[] = [
@@ -171,9 +174,9 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="ws-nav">
-          <p className="ws-nav-label">통합 대시보드</p>
+          <p className="ws-nav-label">구청·운영사 관제 (B2G)</p>
           <ul>
-            {mainNav.map((it) => (
+            {b2gNav.map((it) => (
               <li key={it.to}>
                 <NavLink to={it.to} className={() => (isDashActive(it.to) ? 'active' : undefined)}>
                   <span className="ws-ic">{it.icon}</span>
@@ -184,7 +187,22 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             ))}
           </ul>
 
-          <p className="ws-nav-label" style={{ marginTop: 18 }}>
+          <p className="ws-nav-label" style={{ marginTop: 14 }}>
+            현장 배포 채널 (무설치)
+          </p>
+          <ul>
+            {fieldNav.map((it) => (
+              <li key={it.to}>
+                <NavLink to={it.to} className={() => (isDashActive(it.to) ? 'active' : undefined)}>
+                  <span className="ws-ic">{it.icon}</span>
+                  <span className="ws-lbl">{it.label}</span>
+                  {it.badge && <span className="ws-badge">{it.badge}</span>}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+
+          <p className="ws-nav-label" style={{ marginTop: 14 }}>
             전용 화면 · 증빙
           </p>
           <ul>

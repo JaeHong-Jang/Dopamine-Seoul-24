@@ -1,4 +1,4 @@
-// 대시보드 상인 예보·코치 탭: 마감 시각 맞춤 예보 + Ollama AI 코치 + 연장 영업 손익·손익분기 계산기 & 시민 지도 연동 확정
+// 대시보드 상인 예보·손익·코치 탭: 카카오 알림톡 진입 모델 + 마감 맞춤 예보 + Ollama AI 코치 + 점유율·야간수당 1.5배 반영 손익 계산기
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { alleyById, eventsFile, forecastFile } from '../../data';
@@ -23,9 +23,9 @@ interface BusinessPreset {
 }
 
 const PRESETS: BusinessPreset[] = [
-  { id: 'cafe', label: '카페·디저트', avgSpend: 9000, costPct: 30, hourlyOpCost: 12000, defaultTags: ['연장 확정', '조용한 카페', '혼밥·1인'] },
-  { id: 'bunsik', label: '분식·국밥', avgSpend: 13000, costPct: 35, hourlyOpCost: 15000, defaultTags: ['연장 확정', '혼밥·1인', '외국어 메뉴(EN)'] },
-  { id: 'pub', label: '호프·야식', avgSpend: 22000, costPct: 38, hourlyOpCost: 18000, defaultTags: ['연장 확정', '심야 23시+', '외국어 메뉴(EN)'] },
+  { id: 'cafe', label: '카페·디저트', avgSpend: 9000, costPct: 30, hourlyOpCost: 11000, defaultTags: ['연장 확정', '조용한 카페', '혼밥·1인'] },
+  { id: 'bunsik', label: '분식·국밥', avgSpend: 13000, costPct: 35, hourlyOpCost: 12000, defaultTags: ['연장 확정', '혼밥·1인', '외국어 메뉴(EN)'] },
+  { id: 'pub', label: '호프·야식', avgSpend: 22000, costPct: 38, hourlyOpCost: 14000, defaultTags: ['연장 확정', '심야 23시+', '외국어 메뉴(EN)'] },
 ];
 
 interface ChatPart {
@@ -76,11 +76,13 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
   const [text, setText] = useState('');
   const [asking, setAsking] = useState(false);
 
-  // 오늘 밤 연장 영업 손익 계산기 상태
+  // 오늘 밤 연장 영업 손익 계산기 상태 (골목 내 경쟁 매장 수 + 22시 야간수당 1.5배 반영)
   const [presetId, setPresetId] = useState<string>('pub');
   const [avgSpend, setAvgSpend] = useState<number>(22000);
   const [costPct, setCostPct] = useState<number>(38);
-  const [hourlyOpCost, setHourlyOpCost] = useState<number>(18000);
+  const [hourlyOpCost, setHourlyOpCost] = useState<number>(14000);
+  const [openShops, setOpenShops] = useState<number>(4);
+  const [nightAllowance, setNightAllowance] = useState<boolean>(true);
   const [storeName, setStoreName] = useState<string>(() => `${alley?.name ?? '광희동'} 우리 가게`);
   const [nightPass, setNightPass] = useState<boolean>(true);
   const [confirmedMsg, setConfirmedMsg] = useState<string | null>(null);
@@ -93,18 +95,32 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
     setHourlyOpCost(p.hourlyOpCost);
   };
 
-  // 엔진 p10 / p50 / p90 예상 추가 손님 수 기반 손익 계산 (가정값 명시)
+  // 250m 골목 전체 예상 유입 손님 -> 내 가게 점유율 분배 + 22:00 이후 야간수당 1.5배 반영
   const extendHours = o && o.extendMin > 0 ? o.extendMin / 60 : 0;
-  const opCostTotal = Math.round(hourlyOpCost * extendHours);
+  const effectiveHourly = nightAllowance ? Math.round(hourlyOpCost * 1.5) : hourlyOpCost;
+  const opCostTotal = Math.round(effectiveHourly * extendHours);
   const marginPerCustomer = Math.max(1, Math.round(avgSpend * (1 - costPct / 100)));
-  const salesP50 = (o?.extraCustomers ?? 0) * avgSpend;
-  const salesP10 = (o?.extraCustomersP10 ?? 0) * avgSpend;
-  const salesP90 = (o?.extraCustomersP90 ?? 0) * avgSpend;
-  const netProfitP50 = (o?.extraCustomers ?? 0) * marginPerCustomer - opCostTotal;
-  const netProfitP10 = (o?.extraCustomersP10 ?? 0) * marginPerCustomer - opCostTotal;
-  const netProfitP90 = (o?.extraCustomersP90 ?? 0) * marginPerCustomer - opCostTotal;
+
+  const alleyCustomersP50 = o?.extraCustomers ?? 0;
+  const alleyCustomersP10 = o?.extraCustomersP10 ?? 0;
+  const alleyCustomersP90 = o?.extraCustomersP90 ?? 0;
+
+  // 단독 연장 시 내 가게 몫 = 골목 전체 유입 / 동시 심야 영업 매장 수
+  const soloCustP50 = alleyCustomersP50 / Math.max(1, openShops);
+  // 시민 우회 + 2,000원 밤패스 참여 시 매장 직접 노출 효과(×1.8 가정, 골목 전체 상한 이내)
+  const coopCustP50 = Math.min(alleyCustomersP50, soloCustP50 * 1.8);
+  const coopCustP10 = Math.min(alleyCustomersP10, (alleyCustomersP10 / Math.max(1, openShops)) * 1.8);
+  const coopCustP90 = Math.min(alleyCustomersP90, (alleyCustomersP90 / Math.max(1, openShops)) * 1.8);
+
+  const activeCustP50 = nightPass ? coopCustP50 : soloCustP50;
+  const activeSalesP50 = Math.round(activeCustP50 * avgSpend);
+  const soloProfitP50 = Math.round(soloCustP50 * marginPerCustomer - opCostTotal);
+  const coopProfitP50 = Math.round(coopCustP50 * marginPerCustomer - opCostTotal);
+  const activeProfitP50 = nightPass ? coopProfitP50 : soloProfitP50;
+  const activeProfitP10 = Math.round((nightPass ? coopCustP10 : alleyCustomersP10 / Math.max(1, openShops)) * marginPerCustomer - opCostTotal);
+  const activeProfitP90 = Math.round((nightPass ? coopCustP90 : alleyCustomersP90 / Math.max(1, openShops)) * marginPerCustomer - opCostTotal);
   const breakEvenCustomers = extendHours > 0 ? Math.ceil(opCostTotal / marginPerCustomer) : 0;
-  const recommendExtend = Boolean(o?.extendUntil && netProfitP50 > 0);
+  const recommendExtend = Boolean(o?.extendUntil && activeProfitP50 > 0);
 
   const handleConfirmOpen = async () => {
     if (!o?.extendUntil || savingCommit) return;
@@ -162,6 +178,18 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
 
   return (
     <div className="drawer-stack">
+      {/* 상인 유입 채널 명시: 앱 설치 없이 행사 당일 17:00 카카오 알림톡으로 원탭 진입 */}
+      <div className="channel-strip span-2" role="note">
+        <span className="ch-badge kakao">알림톡 배포</span>
+        <p>
+          <strong>상인 무료 진입 채널:</strong> 별도 앱 설치 없이 행사 당일 <strong>17:00 상인회 카카오 알림톡</strong>으로 내 가게 맞춤 링크(
+          <code>/m?alley={alleyId}</code>)가 자동 발송됩니다. (B2G 자치구·운영사 구독 모델에 포함)
+        </p>
+        <Link to={`/m?alley=${alleyId}`} className="btn btn-quiet btn-sm">
+          모바일 알림톡 화면 보기 ›
+        </Link>
+      </div>
+
       <div className="d-card">
         <div className="d-card-head">
           <div>
@@ -191,8 +219,8 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
             <p className="md-lead">
               {o.extendUntil ? (
                 <>
-                  <strong>{o.extendUntil}</strong>까지 <strong>{o.extendMin}분</strong> 더 열면 손님 약{' '}
-                  <strong>{nf.format(o.extraCustomers)}명</strong> 추가 예상
+                  <strong>{o.extendUntil}</strong>까지 <strong>{o.extendMin}분</strong> 더 열면 250m 골목 전체 손님 약{' '}
+                  <strong>{nf.format(o.extraCustomers)}명</strong> 유입 예상
                   {pct !== null && <span className="md-lift"> ({signedPct(pct)})</span>}
                 </>
               ) : (
@@ -266,13 +294,13 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
         </form>
       </div>
 
-      {/* 상인 체감 핵심 가치: 오늘 밤 연장 영업 손익·손익분기 계산기 + 시민 야간 가이드 실시간 공개 연동 */}
+      {/* 상인 체감 핵심 가치: 골목 전체 vs 내 가게 점유율 + 22시 야간수당 1.5배 반영 손익 계산기 */}
       <section className="d-card span-2 profit-card" aria-label="오늘 밤 연장 영업 손익 계산기">
         <div className="d-card-head">
           <div>
-            <p className="d-card-k">상인 의사결정 시뮬레이터 · 내 가게 원가·인건비 기준</p>
+            <p className="d-card-k">단위 보정 완료 · 250m 골목 전체 유입 ÷ 심야 경쟁 매장 수 · 22시 야간수당 1.5배 반영</p>
             <h3 className="d-card-title">
-              오늘 밤 연장 영업하면 실제로 남을까? <KindTag kind="assumption" />
+              우리 가게 1곳 기준, 오늘 밤 연장하면 진짜 남을까? <KindTag kind="assumption" />
             </h3>
           </div>
           <div className="mini-seg" role="group" aria-label="업종 프리셋">
@@ -285,11 +313,11 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
         </div>
 
         <div className="profit-grid">
-          {/* 좌측: 내 가게 객단가·운영비 조정 + 연장 공개 설정 */}
+          {/* 좌측: 내 가게 조건·경쟁 매장 수·야간수당 1.5배 조정 */}
           <div className="profit-controls">
             <label className="pf-slider">
               <div className="pf-row">
-                <span>1인 평균 객단가</span>
+                <span>1인 평균 객단가 (원가율 {costPct}%)</span>
                 <strong className="num">{nf.format(avgSpend)}원</strong>
               </div>
               <input
@@ -304,33 +332,44 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
 
             <label className="pf-slider">
               <div className="pf-row">
-                <span>재료 원가율</span>
-                <strong className="num">{costPct}%</strong>
+                <span>같은 골목 내 심야 영업 매장 수 (유입 분산)</span>
+                <strong className="num">{openShops}곳 (내 가게 몫 {Math.round(100 / openShops)}%)</strong>
               </div>
               <input
                 type="range"
-                min={15}
-                max={65}
+                min={1}
+                max={15}
                 step={1}
-                value={costPct}
-                onChange={(e) => setCostPct(Number(e.target.value))}
+                value={openShops}
+                onChange={(e) => setOpenShops(Number(e.target.value))}
               />
             </label>
 
             <label className="pf-slider">
               <div className="pf-row">
-                <span>시간당 연장 운영비 (알바·전기)</span>
+                <span>기본 시급·운영비 {nightAllowance ? `(야간 1.5배 → ${nf.format(effectiveHourly)}원/h)` : ''}</span>
                 <strong className="num">{nf.format(hourlyOpCost)}원/시간</strong>
               </div>
               <input
                 type="range"
                 min={0}
-                max={35000}
+                max={30000}
                 step={1000}
                 value={hourlyOpCost}
                 onChange={(e) => setHourlyOpCost(Number(e.target.value))}
               />
             </label>
+
+            <div className="pf-toggles">
+              <label className="pf-check">
+                <input type="checkbox" checked={nightAllowance} onChange={(e) => setNightAllowance(e.target.checked)} />
+                <span>22:00 이후 근로기준법 야간수당 1.5배 적용</span>
+              </label>
+              <label className="pf-check">
+                <input type="checkbox" checked={nightPass} onChange={(e) => setNightPass(e.target.checked)} />
+                <span>시민 우회·밤패스 참여 (매장 직접 노출 ×1.8 가정)</span>
+              </label>
+            </div>
 
             <div className="pf-store-box">
               <label htmlFor="pf-store-name" className="d-card-k">
@@ -344,50 +383,57 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
                   onChange={(e) => setStoreName(e.target.value)}
                   placeholder="예: 광희동 심야 국수"
                 />
-                <label className="pf-check">
-                  <input type="checkbox" checked={nightPass} onChange={(e) => setNightPass(e.target.checked)} />
-                  <span>밤패스 2,000원 할인 참여</span>
-                </label>
               </div>
             </div>
           </div>
 
-          {/* 우측: 손익 판정 + 3대 지표 + 원클릭 시민 공개 확정 */}
+          {/* 우측: 단독 연장 vs 밤패스 공동 연장 비교 + 손익 판정 + 원클릭 공개 */}
           <div className="profit-result">
             {o?.extendUntil ? (
               <>
                 <div className={`pf-verdict ${recommendExtend ? 'go' : 'hold'}`}>
                   <strong>
                     {recommendExtend
-                      ? `${o.extendUntil}까지 ${o.extendMin}분 연장 추천 (${fmtWon(netProfitP50)} 순이익 예상)`
-                      : `평소(${usualClose}) 마감 권장 (운영비 대비 ${fmtWon(netProfitP50)} 예상)`}
+                      ? `${o.extendUntil}까지 ${o.extendMin}분 연장 추천 (내 가게 순이익 ${fmtWon(activeProfitP50)} 예상)`
+                      : `평소(${usualClose}) 마감 권장 (야간 운영비 대비 ${fmtWon(activeProfitP50)} 손실 위험)`}
                   </strong>
                   <span>
-                    {recommendExtend
-                      ? `예상 추가 손님 ${nf.format(o.extraCustomers)}명(범위 ${o.extraCustomersP10}~${o.extraCustomersP90}명) 기준으로 본전(${breakEvenCustomers}명)을 넘겨 수익이 남습니다.`
-                      : `연장 운영비 ${nf.format(opCostTotal)}원을 넘기려면 손님이 최소 ${breakEvenCustomers}명 필요하지만, 예상 손님은 ${o.extraCustomers}명입니다.`}
+                    골목 전체 예상 유입 {nf.format(alleyCustomersP50)}명을 {openShops}개 매장이 나누면 단독 시 {soloCustP50.toFixed(1)}명,
+                    밤패스 연동 시 {coopCustP50.toFixed(1)}명이 내 가게로 유입됩니다.
                   </span>
+                </div>
+
+                {/* 단독 연장 vs 밤패스 공동 연장 비교 (플랫폼 존재 이유 증명) */}
+                <div className="pf-compare">
+                  <div className={`pf-cmp-box ${!nightPass ? 'active' : ''}`}>
+                    <span>단독으로만 연장할 때</span>
+                    <strong className={`num ${soloProfitP50 > 0 ? 'pos' : 'neg'}`}>{fmtWon(soloProfitP50)}</strong>
+                    <small className="num">내 가게 예상 {soloCustP50.toFixed(1)}명</small>
+                  </div>
+                  <div className={`pf-cmp-box ${nightPass ? 'active' : ''}`}>
+                    <span>밤패스·시민 우회 연동 시</span>
+                    <strong className={`num ${coopProfitP50 > 0 ? 'pos' : 'neg'}`}>{fmtWon(coopProfitP50)}</strong>
+                    <small className="num">내 가게 예상 {coopCustP50.toFixed(1)}명 (+{nf.format(Math.max(0, coopProfitP50 - soloProfitP50))}원)</small>
+                  </div>
                 </div>
 
                 <div className="pf-kpis">
                   <div className="pf-kpi">
-                    <span>예상 추가 매출 (p50)</span>
-                    <strong className="num">{nf.format(salesP50)}원</strong>
-                    <small className="num">
-                      범위 {nf.format(salesP10)}~{nf.format(salesP90)}원
-                    </small>
+                    <span>내 가게 추가 매출</span>
+                    <strong className="num">{nf.format(activeSalesP50)}원</strong>
+                    <small className="num">객단가 {nf.format(avgSpend)}원 기준</small>
                   </div>
                   <div className="pf-kpi">
-                    <span>예상 추가 순이익</span>
-                    <strong className={`num ${netProfitP50 > 0 ? 'pos' : 'neg'}`}>{fmtWon(netProfitP50)}</strong>
+                    <span>순이익 신뢰범위</span>
+                    <strong className={`num ${activeProfitP50 > 0 ? 'pos' : 'neg'}`}>{fmtWon(activeProfitP50)}</strong>
                     <small className="num">
-                      범위 {fmtWon(netProfitP10)}~{fmtWon(netProfitP90)}
+                      {fmtWon(activeProfitP10)} ~ {fmtWon(activeProfitP90)}
                     </small>
                   </div>
                   <div className="pf-kpi">
                     <span>손익분기 손님 수</span>
                     <strong className="num">딱 {breakEvenCustomers}명</strong>
-                    <small className="num">연장 비용 {nf.format(opCostTotal)}원 기준</small>
+                    <small className="num">야간 비용 {nf.format(opCostTotal)}원 기준</small>
                   </div>
                 </div>
 
@@ -411,7 +457,7 @@ export function MerchantDrawer({ alleyId, usualClose, backendConnected, onChange
             ) : (
               <div className="pf-verdict hold">
                 <strong>오늘 {usualClose} 이후에는 평소 대비 뚜렷한 유입 증가가 없습니다.</strong>
-                <span>인건비와 재료 손실을 줄이기 위해 평소 시각({usualClose})에 마감하는 편이 유리합니다.</span>
+                <span>야간수당과 재료 손실을 줄이기 위해 평소 시각({usualClose})에 마감하는 편이 유리합니다.</span>
               </div>
             )}
           </div>
