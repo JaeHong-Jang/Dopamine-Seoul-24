@@ -1,0 +1,2251 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>포카 삼각 교환소</title>
+    <meta name="theme-color" content="#f8f5fb">
+    <style>
+:root {
+  color-scheme: light;
+  --ink: #24153c;
+  --muted: #625673;
+  --violet: #633cc1;
+  --violet-dark: #442581;
+  --lilac: #f8f5fb;
+  --night: #281b40;
+  --night-muted: #e1d7f1;
+  --paper: #fffdff;
+  --line: #e4daef;
+  --moss: #245846;
+  --moss-soft: #e3f4e9;
+  --star: #d5b7ff;
+  --moon: #bce9f9;
+  --sun: #ffcfaa;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--lilac);
+  font-synthesis: none;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+h1, h2, h3, p, ol, ul, dl { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+[id] { scroll-margin-top: 1rem; }
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
+.frame { width: min(100% - 2.5rem, 71rem); margin-inline: auto; }
+.visually-hidden, .sr-only {
+  position: absolute;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto auto 1rem;
+  transform: translateY(-110%);
+  padding: .75rem 1rem;
+  color: white;
+  background: var(--violet-dark);
+}
+.skip-link:focus { transform: translateY(0); }
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.header-inner {
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .875rem;
+}
+.brand {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+.brand-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 auto;
+  color: white;
+  background-color: var(--violet);
+  border-radius: .65rem;
+  line-height: 1;
+  font-size: 1.1rem;
+}
+.context-link {
+  min-height: 2.75rem;
+  padding: .42rem .78rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--paper);
+  color: var(--violet-dark);
+  font-size: .875rem;
+  font-weight: 750;
+}
+.context-link:hover:not(:disabled) { background: #f0e7ff; }
+.header-actions, .role-nav {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.header-actions { gap: .85rem; }
+.role-nav {
+  padding: .23rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: #f8f3ff;
+}
+.role-link {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.3rem;
+  padding: .35rem .8rem;
+  border: 0;
+  border-radius: .58rem;
+  color: var(--muted);
+  background: transparent;
+  font-size: .88rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.role-link:hover { color: var(--violet-dark); background: #eee5fe; }
+.role-link:is([aria-current=page], [aria-selected=true]) {
+  color: white;
+  background: var(--violet-dark);
+}
+
+.role-view { min-width: 0; }
+.role-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: clamp(1.65rem, 4vw, 3.35rem) clamp(1.25rem, 3vw, 2.3rem);
+}
+.role-heading h1 {
+  margin-bottom: .38rem;
+  font-size: clamp(2.1rem, 4.6vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -.07em;
+  line-height: 1.12;
+  word-break: keep-all;
+}
+.role-heading p:not(.role-meta) { max-width: 42rem; color: var(--muted); word-break: keep-all; }
+.role-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  width: fit-content;
+  padding: .4rem .68rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--violet-dark);
+  background: var(--paper);
+  font-size: .8rem;
+  font-weight: 780;
+  white-space: nowrap;
+}
+.role-heading > div > .role-meta { margin-bottom: .52rem; }
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  align-items: end;
+  gap: 1.5rem;
+  padding-block: clamp(2rem, 5.7vw, 4.8rem) clamp(1.65rem, 3.4vw, 2.8rem);
+}
+.eyebrow {
+  color: var(--violet-dark);
+  font-size: .9rem;
+  font-weight: 800;
+}
+.intro h1 {
+  margin-block: .33rem .7rem;
+  font-size: clamp(2.5rem, 5.9vw, 5.35rem);
+  line-height: 1.08;
+  letter-spacing: -.075em;
+  font-weight: 900;
+  word-break: keep-all;
+}
+.intro-text {
+  max-width: 37rem;
+  color: var(--muted);
+  font-size: clamp(.96rem, 1.55vw, 1.125rem);
+  line-height: 1.62;
+  word-break: keep-all;
+}
+.venue-stub {
+  position: relative;
+  min-width: 0;
+  padding: .9rem 1.2rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-inline-start: .28rem solid var(--violet);
+  border-radius: .75rem;
+}
+.venue-stub strong { display: block; font-size: 1.1rem; }
+.venue-stub small, .venue-stub p, .venue-stub span { color: var(--muted); font-size: .84rem; }
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.exchange-panel, .action-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--paper);
+}
+.exchange-panel {
+  color: white;
+  border-color: var(--night);
+  background: var(--night);
+}
+.action-panel { box-shadow: 0 10px 30px #3e1e7410; }
+.section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .45rem .75rem;
+  margin-bottom: 1rem;
+}
+.section-head h2, .action-panel h2 {
+  font-size: clamp(1.2rem, 2.3vw, 1.63rem);
+  font-weight: 860;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  word-break: keep-all;
+}
+.section-head p, #completed-count, #loading {
+  margin-top: .28rem;
+  color: var(--muted);
+  font-size: .86rem;
+  word-break: keep-all;
+}
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.8rem;
+  padding: .2rem .65rem;
+  color: var(--violet-dark);
+  background: #eee5fe;
+  border-radius: 1rem;
+  font-size: .76rem;
+  font-weight: 820;
+  white-space: nowrap;
+}
+.state-chip:is([data-status=confirmed], [data-status=completed]) {
+  color: #185036;
+  background: #dbf4e5;
+}
+.sequence {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(.25rem, 1.5vw, .65rem);
+}
+.sequence-cell {
+  width: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+.art-card {
+  --card-back: var(--star);
+  --card-line: #b79be6;
+  --card-ink: #55328c;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  min-width: 0;
+  aspect-ratio: .755;
+  padding: .5rem;
+  color: var(--card-ink);
+  border: 1px solid var(--card-line);
+  border-radius: .82rem;
+  background:
+    radial-gradient(ellipse at 50% 38%, #ffffff90 0, #ffffff00 64%),
+    linear-gradient(132deg, #ffffff60 0 15%, #ffffff00 15% 22%, #ffffff35 22% 26%, #ffffff00 26%),
+    var(--card-back);
+  box-shadow: 0 4px 0 -1px #38205720;
+}
+.art-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: .4rem;
+  border: 1px solid var(--card-line);
+  border-radius: .57rem;
+  content: "";
+  pointer-events: none;
+}
+.art-card[data-card=moon] {
+  --card-back: var(--moon);
+  --card-line: #8bbbd8;
+  --card-ink: #204e73;
+}
+.art-card[data-card=sun] {
+  --card-back: var(--sun);
+  --card-line: #c57a55;
+  --card-ink: #773a24;
+}
+.art-card[data-card=empty] {
+  color: #ddc6ff;
+  border: 1px dashed #9b80bc;
+  background: #ffffff0f;
+  box-shadow: none;
+}
+.art-card[data-card=empty]::before { content: none; }
+.art-symbol {
+  font: 400 clamp(2.15rem, 8vw, 6.5rem)/1 "Arial", "Apple Symbols", "Segoe UI Symbol", sans-serif;
+  font-variant-emoji: text;
+  text-shadow: 0 1px 1px #ffffff9c;
+}
+.art-label {
+  position: absolute;
+  inset: auto .25rem .65rem;
+  font-size: clamp(.68rem, 1.35vw, .81rem);
+  font-weight: 840;
+  letter-spacing: .07em;
+}
+.art-card[data-card=empty] .art-symbol {
+  padding: .25em;
+  font-size: clamp(1.45rem, 6vw, 3.2rem);
+  text-shadow: none;
+}
+.connector {
+  flex: 0 0 auto;
+  align-self: center;
+  transform: translateY(-.85rem);
+  color: #ceb5fd;
+  font-size: clamp(1rem, 2.6vw, 1.75rem);
+  font-weight: 850;
+  line-height: 1;
+}
+.card-name {
+  display: block;
+  margin-top: .65rem;
+  font-size: clamp(.86rem, 1.5vw, 1.12rem);
+  font-weight: 850;
+  line-height: 1.28;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.card-note {
+  display: block;
+  margin-top: .25rem;
+  color: var(--muted);
+  font-size: clamp(.7rem, 1.4vw, .88rem);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.chain-foot {
+  margin-top: 1.15rem;
+  padding-top: .85rem;
+  border-top: 1px dashed #cab8dd;
+  color: var(--muted);
+  font-size: .87rem;
+  word-break: keep-all;
+}
+.chain-foot strong { color: var(--ink); }
+
+.action-panel h2 { margin-bottom: .35rem; }
+.action-panel p { word-break: keep-all; }
+.panel-description, .match-progress {
+  color: var(--muted);
+  font-size: .89rem;
+}
+.action-panel fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .35rem;
+  padding: 0;
+  margin: .95rem 0;
+  min-width: 0;
+  border: 0;
+}
+.choices legend {
+  width: 100%;
+  margin-bottom: .35rem;
+  padding: 0;
+  font-size: .88rem;
+  font-weight: 820;
+}
+.choice {
+  position: relative;
+  display: inline-flex;
+  gap: .35rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.65rem;
+  padding: .32rem .48rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: .86rem;
+  font-weight: 750;
+}
+.choice:has(input:checked) {
+  color: white;
+  border-color: var(--violet);
+  background: var(--violet);
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+.choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.choice input:focus-visible { outline: none; }
+.choice b { font-size: 1.04rem; }
+.choice-note { margin: -.2rem 0 .55rem; color: #902753; font-size: .85rem; }
+
+:is(.primary, .secondary, .text-action) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .5rem .88rem;
+  border: 1px solid var(--line);
+  border-radius: .68rem;
+  color: var(--violet-dark);
+  background: var(--paper);
+  font-size: .875rem;
+  font-weight: 830;
+  text-align: center;
+  line-height: 1.3;
+}
+.primary {
+  width: 100%;
+  border-color: var(--violet);
+  color: white;
+  background: var(--violet);
+}
+.primary:hover:not(:disabled) { background: var(--violet-dark); }
+.text-action { border-color: transparent; }
+:is(.secondary, .text-action):hover:not(:disabled) { background: #f0e7ff; }
+:is(button:disabled, [aria-disabled=true]) { cursor: not-allowed; opacity: .64; }
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .85rem;
+}
+.action-buttons .secondary { flex: 1 1 auto; }
+.venue-confirm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: .75rem;
+  margin-block: .85rem;
+  padding: .8rem 1rem;
+  border: 1px dashed #ad90d5;
+  border-radius: .75rem;
+  background: #f3eaff;
+}
+.venue-confirm strong { display: block; font-size: 1.15rem; font-weight: 860; }
+.venue-confirm span { grid-column: 1 / -1; color: var(--muted); font-size: .77rem; }
+.venue-confirm time { color: var(--violet-dark); font-variant-numeric: tabular-nums; font-weight: 830; }
+.match-progress {
+  padding: 0 0 .35rem;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 740;
+}
+.match-progress li {
+  display: flex;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .32rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.menu-panel {
+  margin-top: 1rem;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--lilac);
+}
+.menu-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  margin-bottom: .3rem;
+}
+.menu-heading :is(h2, h3) {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 850;
+  letter-spacing: -.025em;
+}
+.menu-price { color: var(--violet-dark); font-weight: 850; font-variant-numeric: tabular-nums; }
+.menu-panel p { color: var(--muted); font-size: .84rem; }
+.menu-actions { display: flex; flex-wrap: wrap; gap: .48rem; margin-top: .65rem; }
+.menu-actions:empty { display: none; }
+:is(.menu-status, .order-status) {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: .19rem .58rem;
+  border-radius: 1rem;
+  color: var(--violet-dark);
+  background: #eee5fe;
+  font-size: .78rem;
+  font-weight: 800;
+}
+.menu-panel .menu-status { margin-top: .45rem; }
+:is(.menu-status, .order-status)[data-status=verified] { color: var(--moss); background: var(--moss-soft); }
+:is(.menu-status, .order-status)[data-status=cancelled] { color: var(--muted); background: #f0edf5; }
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid #dba8c5;
+  border-radius: .68rem;
+  color: #72204d;
+  background: #fff0f7;
+  font-size: .88rem;
+}
+.notice > p { overflow-wrap: anywhere; }
+.notice button { flex: 0 0 auto; }
+
+.venues-panel { margin-top: 1.5rem; }
+.venues-panel .section-head { margin-bottom: .65rem; }
+.cafe-list {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.cafe-list > li {
+  display: flex;
+  gap: .65rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: .68rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.cafe-list > li > div { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.cafe-list > li > div span { color: var(--muted); font-size: .88rem; }
+.cafe-status { font-weight: 760; font-size: .82rem; color: var(--muted); }
+.cafe-status[data-available=true] { color: #246344; }
+.venue-rounds {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  padding: 0;
+  list-style: none;
+}
+.venue-round, .cafe-list > li > div .venue-round {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .46rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  color: var(--muted);
+  background: var(--paper);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.counter-layout, .report-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.15rem;
+}
+.operator-panel, .report-panel, .quote-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--paper);
+}
+:is(.operator-panel, .report-panel, .quote-panel) h2, .section-title {
+  font-size: clamp(1.17rem, 2.05vw, 1.5rem);
+  font-weight: 850;
+  line-height: 1.25;
+  letter-spacing: -.045em;
+  word-break: keep-all;
+}
+.operator-select {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem .72rem;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 750;
+}
+:is(.operator-select select, select.operator-select, .receipt-form input) {
+  min-width: 0;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .45rem .7rem;
+  border: 1px solid #baa8d1;
+  border-radius: .56rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100%); }
+.counter-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: .75rem;
+  margin-block: .9rem 1.05rem;
+}
+.summary-stat {
+  display: grid;
+  align-content: start;
+  gap: .11rem;
+  min-width: 0;
+  padding: .62rem .74rem;
+  border-top: 2px solid var(--line);
+  background: #f9f4ff;
+}
+.summary-stat :is(span, dt) { color: var(--muted); font-size: .83rem; word-break: keep-all; }
+.summary-stat :is(strong, dd) {
+  margin: 0;
+  color: var(--violet-dark);
+  font-size: clamp(1.2rem, 2.8vw, 1.8rem);
+  font-weight: 880;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.order-list, .report-venue-list { padding: 0; list-style: none; }
+.order-list { display: grid; gap: .65rem; }
+.operator-panel > :is(.order-list, .empty-state) { margin-top: .72rem; }
+.order-card {
+  min-width: 0;
+  padding: .78rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+}
+.order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+}
+.order-head :is(h3, strong) { font-size: 1rem; font-weight: 850; letter-spacing: -.025em; }
+.order-meta { margin-block: .24rem .48rem; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+.receipt-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .5rem;
+  margin-top: .52rem;
+}
+.receipt-form label { display: grid; flex: 1 1 10rem; min-width: 0; gap: .22rem; font-size: .82rem; font-weight: 780; }
+.receipt-form > input { flex: 1 1 9rem; }
+.receipt-form .primary { width: auto; }
+.order-history { margin-top: 1.2rem; }
+.order-history :is(h2, h3, summary) { margin-bottom: .55rem; }
+.order-history summary { color: var(--violet-dark); cursor: pointer; font-weight: 800; }
+.empty-state {
+  padding: .85rem .9rem;
+  border: 1px dashed #c9b7de;
+  border-radius: .65rem;
+  color: var(--muted);
+  background: #faf7ff;
+  font-size: .87rem;
+  word-break: keep-all;
+}
+
+.quote-panel {
+  position: relative;
+  --quote-gutter: clamp(1rem, 2.2vw, 1.6rem);
+  padding: 0 var(--quote-gutter) 1.65rem;
+  border-radius: 1rem;
+  box-shadow: 0 .3rem .95rem #4425810f;
+  overflow: hidden;
+}
+.quote-panel::after {
+  position: absolute;
+  inset: auto .9rem .68rem;
+  height: .27rem;
+  background: radial-gradient(circle closest-side, #d5c3e8 96%, transparent) 0 50% / .6rem 100% repeat-x;
+  content: "";
+  pointer-events: none;
+}
+.quote-banner {
+  margin-inline: calc(-1 * var(--quote-gutter));
+  padding: var(--quote-gutter);
+  color: white;
+  background: var(--violet-dark);
+}
+.quote-banner > p { color: var(--night-muted); font-size: .83rem; }
+.quote-total {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .28rem .58rem;
+  margin-block: .6rem .75rem;
+}
+.quote-total strong {
+  color: white;
+  font-size: clamp(2.05rem, 4.5vw, 3.85rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.055em;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+}
+.quote-total span { color: var(--night-muted); font-size: .8rem; font-weight: 700; }
+.money-table {
+  width: 100%;
+  margin: .7rem 0;
+  border-top: 1px dashed #cab8dd;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: .9rem;
+}
+.money-table > div, .report-venue-list > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem .65rem;
+  padding-block: .5rem;
+  border-bottom: 1px solid var(--line);
+}
+.money-table :is(dt, th) { color: var(--muted); font-weight: 680; text-align: start; }
+.money-table :is(dd, td) { margin: 0; font-weight: 820; text-align: end; }
+.money-table :is(td, th) { padding: .5rem .1rem; border-bottom: 1px solid var(--line); }
+.money-table > div:last-child :is(dt, dd) { color: var(--violet-dark); font-weight: 880; }
+.quote-note, .disclosure { color: var(--muted); font-size: .83rem; word-break: keep-all; }
+.report-venue-list { margin-block: .4rem .8rem; }
+.report-venue-list > li :is(small, span) { color: var(--muted); font-size: .85rem; }
+.projection {
+  margin-top: .9rem;
+  padding: .78rem .9rem;
+  border-inline-start: .2rem solid #a78ace;
+  background: #f7f0ff;
+  word-break: keep-all;
+}
+.projection :is(h2, h3) { margin-bottom: .32rem; }
+.projection p { color: var(--muted); font-size: .88rem; }
+.cafe-economics { max-width: 35rem; }
+.cafe-economics summary { min-height: 2rem; cursor: pointer; font-weight: 780; }
+.cafe-economics[open] summary { margin-bottom: .4rem; }
+.disclosure:not(.quote-note) { margin-block: .75rem .2rem; }
+
+.site-footer {
+  margin-top: 2.4rem;
+  padding-block: 1.3rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .82rem;
+  word-break: keep-all;
+}
+.site-footer .frame {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .55rem 1rem;
+}
+
+@media (min-width: 701px) {
+  #view-organizer {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    grid-template-areas:
+      "heading heading"
+      "summary summary"
+      "goal goal"
+      "venues quote"
+      "projection quote";
+    align-items: start;
+    gap: .85rem 1.15rem;
+  }
+  #view-organizer .role-heading { grid-area: heading; padding-bottom: 1rem; }
+  #view-organizer .counter-summary { grid-area: summary; margin-block: 0 .2rem; }
+  #view-organizer .purchase-goal { grid-area: goal; margin: 0; }
+  #view-organizer .report-layout { display: contents; }
+  #view-organizer .report-panel { grid-area: venues; }
+  #view-organizer .quote-panel { grid-area: quote; }
+  #view-organizer .projection { grid-area: projection; margin-top: 0; }
+}
+.exchange-panel :is(.section-head p, .card-note, .chain-foot) { color: var(--night-muted); }
+.exchange-panel .state-chip { color: white; background: #ffffff20; }
+.exchange-panel .chain-foot { border-top-color: #ffffff35; }
+.step-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .22rem;
+  max-width: 30rem;
+  margin-block: 0 1rem;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: 3rem;
+  background: var(--paper);
+  list-style: none;
+}
+.step-rail li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  min-height: 2rem;
+  border-radius: 3rem;
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 760;
+}
+.step-rail li > span { font-variant-numeric: tabular-nums; opacity: .85; }
+.step-rail li[data-done=true] { color: var(--violet-dark); }
+[data-stage=apply] [data-step=apply],
+[data-stage=match] [data-step=match],
+:is([data-stage=visit], [data-stage=completed]) [data-step=visit] {
+  color: white;
+  background: var(--violet-dark);
+}
+
+.purchase-goal {
+  margin-block: .65rem 1rem;
+  padding: .68rem .8rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--paper);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.purchase-goal > div { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .44rem; }
+.purchase-goal strong {
+  color: var(--violet-dark);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.purchase-goal progress {
+  display: block;
+  width: 100%;
+  height: .5rem;
+  appearance: none;
+  border: 0;
+  border-radius: .5rem;
+  background: #eee7f7;
+  color: var(--violet);
+  overflow: hidden;
+}
+.purchase-goal progress::-webkit-progress-bar { background: #eee7f7; }
+.purchase-goal progress::-webkit-progress-value { border-radius: inherit; background: var(--violet); }
+.purchase-goal progress::-moz-progress-bar { border-radius: inherit; background: var(--violet); }
+.summary-stat {
+  border: 1px solid var(--line);
+  border-radius: .78rem;
+  background: var(--paper);
+}
+#view-cafe .counter-layout > .operator-panel:first-child { border-top: 3px solid var(--violet); }
+#report-verified, #cafe-verified { color: var(--moss); }
+
+@media (max-width: 900px) {
+  .intro { grid-template-columns: minmax(0, 1fr) minmax(10rem, 12rem); }
+}
+@media (max-width: 700px) {
+  .board, .counter-layout, .report-layout { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .sequence { max-width: 28rem; margin-inline: auto; }
+  #view-fan:not([data-stage=apply]) .action-panel { grid-row: 1; }
+  #view-cafe .counter-layout > .operator-panel:last-child { background: transparent; }
+  #view-organizer .quote-panel { grid-row: 1; }
+}
+@media (max-width: 650px) {
+  :root { --nav-height: calc(4.65rem + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: var(--nav-height); }
+  body { padding-bottom: var(--nav-height); }
+  .site-header { background: var(--lilac); border-bottom: 0; }
+  .header-inner {
+    gap: .5rem;
+    min-height: 3.55rem;
+    padding-block: .22rem;
+    padding-top: max(.22rem, env(safe-area-inset-top, 0px));
+  }
+  .header-actions { flex: 0 0 auto; }
+  .role-nav {
+    position: fixed;
+    z-index: 5;
+    inset: auto .7rem calc(.55rem + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .16rem;
+    min-width: 0;
+    padding: .27rem;
+    border-radius: 1.2rem;
+    background: var(--paper);
+    box-shadow: 0 8px 25px #281b4030;
+  }
+  .role-link {
+    min-height: 3rem;
+    padding: .36rem .18rem;
+    border-radius: .97rem;
+    gap: .25rem;
+    font-size: .72rem;
+  }
+  .role-link[aria-current=page] { background: #eee5fc; color: var(--violet-dark); }
+  .role-link::before {
+    content: "";
+    display: block;
+    width: 1.05rem;
+    height: .76rem;
+    border: 1.6px solid currentColor;
+    border-radius: .18rem;
+  }
+  #link-fan::before { box-shadow: .15rem .15rem 0 -.03rem var(--paper), .15rem .15rem 0 .055rem currentColor; }
+  #link-cafe::before {
+    width: .96rem;
+    height: .65rem;
+    border-radius: 0 0 .38rem .38rem;
+    box-shadow: .17rem -.1rem 0 -.05rem currentColor;
+  }
+  #link-organizer::before {
+    border-width: 0 0 1.6px 1.6px;
+    border-radius: 0;
+    background: linear-gradient(currentColor, currentColor) 20% 100% / 13% 43% no-repeat,
+                linear-gradient(currentColor, currentColor) 49% 100% / 13% 69% no-repeat,
+                linear-gradient(currentColor, currentColor) 78% 100% / 13% 93% no-repeat;
+  }
+  .skip-link { z-index: 6; }
+}
+@media (max-width: 560px) {
+  .frame { width: calc(100% - 1.7rem); }
+  .brand { font-size: .9rem; }
+  .brand-icon { width: 1.86rem; height: 1.86rem; border-radius: .58rem; }
+  .context-link { min-height: 2.75rem; padding-inline: .55rem; font-size: .74rem; }
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+    padding-block: .48rem .6rem;
+  }
+  .intro h1, .role-heading h1 {
+    margin-block: .16rem .32rem;
+    font-size: clamp(1.75rem, 8.1vw, 2.65rem);
+    line-height: 1.17;
+    letter-spacing: -.065em;
+  }
+  .intro-text { font-size: .82rem; line-height: 1.4; }
+  .eyebrow { font-size: .73rem; }
+  .venue-stub { display: none; }
+  .step-rail { margin-bottom: .63rem; }
+  .step-rail li { min-height: 1.75rem; font-size: .74rem; }
+  .exchange-panel, .action-panel { padding: .75rem; border-radius: 1.02rem; }
+  .section-head { margin-bottom: .52rem; }
+  .section-head h2, .action-panel h2 { font-size: 1.07rem; }
+  #board-description { display: none; }
+  .state-chip { min-height: 1.5rem; font-size: .7rem; }
+  .sequence { max-width: 18rem; gap: .27rem; }
+  .art-card {
+    width: min(100%, 3.9rem);
+    aspect-ratio: .88;
+    margin-inline: auto;
+    border-radius: .56rem;
+  }
+  .art-card::before { inset: .26rem; border-radius: .4rem; }
+  .art-symbol { font-size: 1.52rem; }
+  .art-label { inset-block-end: .22rem; font-size: .52rem; }
+  .connector { transform: translateY(-.65rem); }
+  .card-name { margin-top: .31rem; font-size: .75rem; }
+  .card-note { margin-top: .08rem; font-size: .64rem; }
+  .chain-foot { margin-top: .42rem; padding-top: .36rem; font-size: .72rem; line-height: 1.35; }
+  .action-panel fieldset { margin-block: .51rem; }
+  .choices legend { margin-bottom: .25rem; font-size: .77rem; }
+  .choice { min-height: 2.75rem; padding-inline: .18rem; }
+  .choice b { margin-inline-end: .05rem; }
+  .role-heading { flex-direction: column; align-items: start; gap: .64rem; padding-block: .55rem .65rem; }
+  .role-heading p:not(.role-meta) { font-size: .88rem; }
+  .role-meta { white-space: normal; }
+  .role-heading > div > .role-meta {
+    margin-bottom: .18rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: .76rem;
+  }
+  .operator-select {
+    width: 100%;
+    justify-content: space-between;
+    gap: .3rem;
+    padding: .16rem .56rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: var(--paper);
+  }
+  .operator-select select {
+    flex: 1 1 auto;
+    width: min-content;
+    padding-inline: .18rem;
+    border: 0;
+    color: var(--violet-dark);
+    font-size: .82rem;
+    text-align: end;
+  }
+  .counter-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  #view-cafe { display: flex; flex-direction: column; }
+  #view-cafe .counter-layout { order: 1; }
+  #view-cafe .counter-summary { order: 2; }
+  #view-cafe > :is(.disclosure, .cafe-economics) { order: 3; }
+  .order-card { padding: .65rem; }
+  .receipt-form .primary { flex: 1 0 auto; }
+  .quote-panel { border-radius: 1rem; }
+  .site-footer { margin-top: 1.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header">
+      <div class="frame header-inner">
+        <a class="brand" href="#fan" aria-label="포카 삼각 교환소 홈">
+          <span class="brand-icon" aria-hidden="true">✦</span>
+          <span>포카 삼각 교환소</span>
+        </a>
+        <div class="header-actions">
+          <nav class="role-nav" aria-label="시연 화면">
+            <a class="role-link" id="link-fan" href="#fan" aria-current="page">팬 교환</a>
+            <a class="role-link" id="link-cafe" href="#cafe">카페 확인</a>
+            <a class="role-link" id="link-organizer" href="#organizer">주최사 리포트</a>
+          </nav>
+          <button id="reset" class="context-link" data-action="reset" type="button" disabled>시연 초기화</button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="frame">
+      <div class="notice" id="notice" hidden>
+        <p role="alert"></p>
+        <button class="secondary" data-action="refresh" type="button">다시 확인</button>
+      </div>
+      <p id="loading" role="status">교환소를 여는 중이에요.</p>
+      <p id="announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+      <div id="workspace" hidden>
+        <section class="role-view" id="view-fan" data-stage="apply" aria-labelledby="title" hidden>
+        <div class="intro">
+          <div class="intro-copy">
+            <p class="eyebrow" id="fan-event"></p>
+            <h1 id="title">포카 삼각 교환소</h1>
+            <p class="intro-text">세 팬이 원하는 카드를 이어 고척 골목에서 무료로 교환해요.</p>
+          </div>
+          <aside class="venue-stub" aria-label="교환 안내">
+            <span id="fan-district"></span>
+            <strong>포카 교환 무료</strong>
+            <span id="fan-capacity"></span>
+          </aside>
+        </div>
+        <ol class="step-rail" aria-label="교환 진행 단계">
+          <li data-step="apply" aria-current="step"><span aria-hidden="true">01</span>신청</li>
+          <li data-step="match"><span aria-hidden="true">02</span>매칭</li>
+          <li data-step="visit"><span aria-hidden="true">03</span>현장</li>
+        </ol>
+        <div class="board">
+          <section class="exchange-panel" aria-labelledby="board-title">
+            <header class="section-head">
+              <div>
+                <h2 id="board-title">교환 대기 중</h2>
+                <p id="board-description">받고 싶은 카드를 가진 다음 팬을 찾아요.</p>
+              </div>
+              <span id="board-state" class="state-chip"></span>
+            </header>
+            <div class="sequence" id="sequence" role="list" aria-label="교환에 참여하는 카드"></div>
+            <p id="chain" class="chain-foot"></p>
+          </section>
+          <aside class="action-panel" aria-label="내 교환 신청">
+            <section id="joining" aria-labelledby="joining-title">
+              <h2 id="joining-title">내 교환 카드</h2>
+              <form id="register-form">
+                <div class="choices">
+                  <fieldset>
+                    <legend>내가 가진 카드</legend>
+                    <label class="choice" data-card="star"><input type="radio" name="have" value="star"><span><b aria-hidden="true">✦</b> 별</span></label>
+                    <label class="choice" data-card="moon"><input type="radio" name="have" value="moon"><span><b aria-hidden="true">☾</b> 달</span></label>
+                    <label class="choice" data-card="sun"><input type="radio" name="have" value="sun" checked><span><b aria-hidden="true">☀</b> 해</span></label>
+                  </fieldset>
+                  <fieldset>
+                    <legend>받고 싶은 카드</legend>
+                    <label class="choice" data-card="star"><input type="radio" name="want" value="star" checked><span><b aria-hidden="true">✦</b> 별</span></label>
+                    <label class="choice" data-card="moon"><input type="radio" name="want" value="moon"><span><b aria-hidden="true">☾</b> 달</span></label>
+                    <label class="choice" data-card="sun"><input type="radio" name="want" value="sun"><span><b aria-hidden="true">☀</b> 해</span></label>
+                  </fieldset>
+                </div>
+                <p id="choice-note" class="choice-note" hidden>서로 다른 카드를 선택해 주세요.</p>
+                <button class="primary" id="register" type="submit">무료 교환 신청하기</button>
+              </form>
+            </section>
+            <section id="match-details" aria-labelledby="match-title" hidden>
+              <h2 id="match-title" tabindex="-1"></h2>
+              <p class="panel-description" id="match-description"></p>
+              <div class="venue-confirm" id="assignment" hidden>
+                <span id="assignment-label">예정 장소</span>
+                <strong id="assignment-venue"></strong>
+                <time id="assignment-time"></time>
+              </div>
+              <ul class="match-progress" id="participants" aria-label="참가자 진행 상황"></ul>
+              <div class="action-buttons" id="actions"></div>
+            </section>
+            <section class="menu-panel" aria-labelledby="menu-name">
+              <div class="menu-heading">
+                <h2 id="menu-name"></h2>
+                <strong class="menu-price" id="menu-price"></strong>
+              </div>
+              <p class="menu-status" id="menu-status" aria-live="polite"></p>
+              <div class="menu-actions" id="menu-actions"></div>
+            </section>
+          </aside>
+        </div>
+        <section class="venues-panel" aria-labelledby="venues-title">
+          <header class="section-head">
+            <h2 id="venues-title">고척 골목 교환석</h2>
+            <span id="completed-count"></span>
+          </header>
+          <ul class="cafe-list" id="venues"></ul>
+        </section>
+        </section>
+        <section class="role-view" id="view-cafe" aria-labelledby="cafe-title" hidden>
+          <header class="role-heading">
+            <div>
+              <p class="role-meta" id="cafe-event"></p>
+              <h1 id="cafe-title">카페 구매 확인</h1>
+              <p>매장에서 결제를 받은 뒤 POS 주문번호를 입력해 주세요.</p>
+            </div>
+            <label class="operator-select" for="cafe-venue">
+              <span>담당 매장</span>
+              <select id="cafe-venue" name="venue"></select>
+            </label>
+          </header>
+          <div class="counter-summary" aria-label="담당 매장 주문 집계">
+            <div class="summary-stat"><span>확인 대기</span><strong id="cafe-pending"></strong></div>
+            <div class="summary-stat"><span>확인 구매</span><strong id="cafe-verified"></strong></div>
+            <div class="summary-stat"><span>카페 세트 결제액</span><strong id="cafe-sales"></strong></div>
+            <div class="summary-stat"><span>받을 확인비</span><strong id="cafe-settlement"></strong></div>
+          </div>
+          <div class="counter-layout">
+            <section class="operator-panel" aria-labelledby="pending-title">
+              <h2 id="pending-title" tabindex="-1">확인 대기 주문</h2>
+              <p class="empty-state" id="pending-empty">팬이 세트를 주문하면 여기에 표시돼요.</p>
+              <ul class="order-list" id="pending-orders"></ul>
+            </section>
+            <section class="operator-panel" aria-labelledby="history-title">
+              <h2 id="history-title">처리 내역</h2>
+              <p class="empty-state" id="history-empty">확인하거나 취소한 주문이 없어요.</p>
+              <ul class="order-list order-history" id="processed-orders"></ul>
+            </section>
+          </div>
+          <p class="disclosure" id="cafe-disclosure"></p>
+          <details class="projection cafe-economics">
+            <summary>세트 1건 예상 손익</summary>
+            <dl class="money-table">
+              <div><dt>세트 판매 공급가</dt><dd id="cafe-unit-net"></dd></div>
+              <div><dt>재료·노무·결제 가변비</dt><dd id="cafe-unit-cost"></dd></div>
+              <div><dt>확인비 전 세트 공헌이익</dt><dd id="cafe-unit-margin"></dd></div>
+              <div><dt>확인비 포함 세트 공헌이익</dt><dd id="cafe-unit-with-fee"></dd></div>
+            </dl>
+            <p class="disclosure">제안 가격과 공개 재료 단가로 계산한 예시예요. 실제 매장 원가는 달라질 수 있어요.</p>
+          </details>
+        </section>
+        <section class="role-view" id="view-organizer" aria-labelledby="report-title" hidden>
+          <header class="role-heading">
+            <div>
+              <p class="role-meta" id="organizer-event"></p>
+              <h1 id="report-title">주최사 행사 리포트</h1>
+              <p>교환 완료와 카페에서 확인한 결제를 한 행사의 결과로 볼 수 있어요.</p>
+            </div>
+            <p class="role-meta" id="report-capacity"></p>
+          </header>
+          <div class="counter-summary" aria-label="행사 결과">
+            <div class="summary-stat"><span>교환석 확정</span><strong id="report-reserved"></strong></div>
+            <div class="summary-stat"><span>교환 완료</span><strong id="report-completed"></strong></div>
+            <div class="summary-stat"><span>확인 구매</span><strong id="report-verified"></strong></div>
+            <div class="summary-stat"><span>카페 세트 결제액</span><strong id="report-sales"></strong></div>
+          </div>
+          <div class="purchase-goal">
+            <div><label for="purchase-progress">목표 구매</label><strong id="purchase-progress-label"></strong></div>
+            <progress id="purchase-progress" max="70" value="0" aria-describedby="purchase-progress-label"></progress>
+          </div>
+          <div class="report-layout">
+            <section class="report-panel" aria-labelledby="report-venues-title">
+              <h2 id="report-venues-title">매장별 교환 · 구매</h2>
+              <ul class="report-venue-list" id="report-venues"></ul>
+              <p class="disclosure">확인 구매는 매장의 POS 대조를 거친 주문 수예요. 행사로 추가 발생한 구매는 비교 운영을 통해 추정할 수 있어요.</p>
+            </section>
+            <section class="quote-panel" aria-labelledby="quote-title">
+              <header class="quote-banner">
+                <h2 id="quote-title">행사 운영 제안가</h2>
+                <div class="quote-total"><strong id="report-gross"></strong><span>VAT 포함 / 1회</span></div>
+                <p id="report-deliverables"></p>
+              </header>
+              <dl class="money-table">
+                <div><dt>운영비 공급가</dt><dd id="report-net"></dd></div>
+                <div><dt>행사 고정비</dt><dd id="report-fixed"></dd></div>
+                <div><dt id="report-fee-label">카페 확인비</dt><dd id="report-fees"></dd></div>
+                <div><dt>행사 직접비</dt><dd id="report-cost"></dd></div>
+                <div><dt>견적 기준 행사 공헌이익</dt><dd id="report-margin"></dd></div>
+              </dl>
+              <p class="quote-note">제안 단가와 비용 가정을 적용한 계산이에요. 카페 결제액은 각 카페의 매출이에요.</p>
+            </section>
+          </div>
+          <section class="projection" aria-labelledby="projection-title">
+            <h2 id="projection-title">목표 구매 기준 예상 손익</h2>
+            <p id="projection-result"></p>
+            <p id="projection-break-even"></p>
+          </section>
+        </section>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="frame">시연 기록은 이 브라우저에 저장돼요. 카페 예약과 결제는 모의로 진행해요.</div>
+    </footer>
+    <template id="card-cell">
+      <div class="sequence-cell" role="listitem">
+        <div class="art-card">
+          <span class="art-symbol" aria-hidden="true"></span>
+          <span class="art-label" aria-hidden="true"></span>
+        </div>
+        <strong class="card-name"></strong>
+        <span class="card-note"></span>
+      </div>
+    </template>
+    <template id="cafe-order">
+      <li class="order-card">
+        <div class="order-head"><strong class="order-fan"></strong><span class="order-status"></span></div>
+        <p class="order-meta"></p>
+        <form class="receipt-form" hidden>
+          <label>POS 주문번호 <input name="receipt_no" placeholder="예 GJ-1024" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+          <button type="submit" class="primary">구매 확인</button>
+        </form>
+        <button type="button" data-action="void-order" class="text-action" hidden>구매 확인 취소</button>
+      </li>
+    </template>
+    <script>
+const offlineExchange = (() => {
+  const CARDS = ['star', 'moon', 'sun'];
+  const CAFES = [
+    { id: 'cafe-a', name: '고척 골목 카페 A' },
+    { id: 'cafe-b', name: '고척 골목 카페 B' },
+    { id: 'cafe-c', name: '고척 골목 카페 C' },
+  ];
+  const ROUND_TIMES = ['21:30', '21:50', '22:10', '22:30'];
+  const TEAMS_PER_ROUND = 3;
+  const PEOPLE_PER_TEAM = 3;
+  const EVENT = {
+    id: 'gocheok-aftershow',
+    name: '고척돔 공연 뒤 교환회',
+    district: '그라운드고척',
+    menu_price: 5_900,
+    menu_net: 5_363,
+    menu_variable_cost: 2_781,
+    menu_name: '커피·휘낭시에 세트',
+    package_gross: 550_000,
+    package_net: 500_000,
+    fixed_cost: 240_000,
+    verification_fee: 500,
+    reward_limit: 100,
+    purchase_goal: 70,
+    venue_count: CAFES.length,
+    session_count: ROUND_TIMES.length,
+    seat_capacity: CAFES.length * ROUND_TIMES.length * TEAMS_PER_ROUND * PEOPLE_PER_TEAM,
+  };
+  const RECEIPT_NUMBER = /^[A-Z0-9][A-Z0-9_-]{0,39}$/;
+
+  class ExchangeError extends Error {
+    constructor(status, message) {
+      super(message);
+      this.status = status;
+    }
+  }
+
+  // 두 시연 팬은 아직 서로 원하는 카드를 줄 수 없는 상태로 기다린다.
+  function initialState() {
+    return {
+      runId: randomUUID(),
+      nextLabel: 3,
+      waiting: new Map([
+        [':demo-1', { clientId: ':demo-1', label: '팬 1', ordinal: 1, have: 'star', want: 'moon', seeded: true }],
+        [':demo-2', { clientId: ':demo-2', label: '팬 2', ordinal: 2, have: 'moon', want: 'sun', seeded: true }],
+      ]),
+      matches: new Map(),
+      ownMatch: new Map(),
+      tables: ROUND_TIMES.flatMap((time) =>
+        Array.from({ length: TEAMS_PER_ROUND }, () => CAFES.map((cafe) => ({ ...cafe, time, matchId: null }))).flat(),
+      ),
+      orders: new Map(),
+      ownOrder: new Map(),
+      receipts: new Set(),
+      rewardsIssued: 0,
+    };
+  }
+
+  // 같은 종류의 요청이 여러 건이면 가장 먼저 기다린 팬부터 사용한다.
+  function findTriangle(waiting) {
+    const queue = [...waiting.values()].sort((a, b) => a.ordinal - b.ordinal);
+    const byEdge = new Map();
+    for (const offer of queue) {
+      const key = `${offer.have}:${offer.want}`;
+      if (!byEdge.has(key)) byEdge.set(key, offer);
+    }
+    for (const first of queue) {
+      const thirdCard = CARDS.find((card) => card !== first.have && card !== first.want);
+      const second = byEdge.get(`${first.want}:${thirdCard}`);
+      const third = byEdge.get(`${thirdCard}:${first.have}`);
+      if (second && third) return [first, second, third];
+    }
+    return null;
+  }
+
+  // 배정과 대기열 제거를 한 번에 처리해 한 사람이 여러 교환에 포함되지 않게 한다.
+  function assignTables(state) {
+    for (const venue of state.tables) {
+      if (venue.matchId) continue;
+      const triangle = findTriangle(state.waiting);
+      if (!triangle) break;
+      const id = randomUUID();
+      const match = {
+        id,
+        status: 'pending',
+        venue,
+        people: triangle,
+        accepted: new Set(),
+        completed: new Set(),
+      };
+      venue.matchId = id;
+      state.matches.set(id, match);
+      for (const offer of triangle) {
+        state.waiting.delete(offer.clientId);
+        state.ownMatch.set(offer.clientId, id);
+      }
+    }
+  }
+
+  function publicVenue({ id, name, time }) {
+    return { id, name, time };
+  }
+
+  function venueAvailability(tables) {
+    return CAFES.map((cafe) => {
+      const rounds = ROUND_TIMES.map((time) => ({
+        time,
+        available_teams: tables.filter((table) => table.id === cafe.id && table.time === time && !table.matchId).length,
+      }));
+      const upcoming = rounds.find(({ available_teams }) => available_teams > 0);
+      return { ...cafe, available: Boolean(upcoming), time: (upcoming ?? rounds.at(-1)).time, rounds };
+    });
+  }
+
+  function publicOrder(order) {
+    return {
+      id: order.id,
+      venue_id: order.venue.id,
+      venue_name: order.venue.name,
+      time: order.venue.time,
+      label: order.label,
+      status: order.status,
+      amount: EVENT.menu_price,
+      ...(order.status === 'verified' ? { receipt_no: order.receiptNo, reward: order.reward } : {}),
+    };
+  }
+
+  function eventReport(state) {
+    const venueTotals = new Map(CAFES.map((cafe) => [cafe.id, {
+      ...cafe,
+      confirmed_teams: 0,
+      completed_teams: 0,
+      verified_orders: 0,
+      store_sales: 0,
+      store_settlement: 0,
+    }]));
+    let reservedPeople = 0;
+    let completedTeams = 0;
+    let completedPeople = 0;
+    let verifiedOrders = 0;
+    for (const match of state.matches.values()) {
+      if (match.status !== 'confirmed' && match.status !== 'completed') continue;
+      const total = venueTotals.get(match.venue.id);
+      total.confirmed_teams += 1;
+      reservedPeople += match.people.length;
+      if (match.status === 'completed') {
+        total.completed_teams += 1;
+        completedTeams += 1;
+        completedPeople += match.people.length;
+      }
+    }
+    for (const order of state.orders.values()) {
+      if (order.status !== 'verified') continue;
+      const total = venueTotals.get(order.venue.id);
+      total.verified_orders += 1;
+      total.store_sales += EVENT.menu_price;
+      total.store_settlement += EVENT.verification_fee;
+      verifiedOrders += 1;
+    }
+    const storeSettlement = verifiedOrders * EVENT.verification_fee;
+    const directCost = EVENT.fixed_cost + storeSettlement;
+    return {
+      reserved_people: reservedPeople,
+      completed_teams: completedTeams,
+      completed_people: completedPeople,
+      verified_orders: verifiedOrders,
+      store_sales: verifiedOrders * EVENT.menu_price,
+      store_settlement: storeSettlement,
+      direct_cost: directCost,
+      contribution: EVENT.package_net - directCost,
+      venue_totals: [...venueTotals.values()],
+    };
+  }
+
+  function publicOffer(offer, clientId) {
+    return {
+      label: offer.label,
+      have: offer.have,
+      want: offer.want,
+      mine: offer.clientId === clientId,
+      is_demo: offer.seeded,
+    };
+  }
+
+  // 상대의 내부 식별자는 응답에 노출하지 않는다.
+  function snapshot(state, clientId) {
+    const waiting = state.waiting.get(clientId);
+    const match = waiting ? null : state.matches.get(state.ownMatch.get(clientId));
+    const myOffer = waiting ?? match?.people.find((person) => person.clientId === clientId);
+    const myOrder = state.orders.get(state.ownOrder.get(clientId));
+    const report = eventReport(state);
+    return {
+      run_id: state.runId,
+      event: EVENT,
+      participants: [...state.waiting.values()]
+        .sort((a, b) => a.ordinal - b.ordinal)
+        .map((offer) => publicOffer(offer, clientId)),
+      my_offer: myOffer ? { have: myOffer.have, want: myOffer.want } : null,
+      match: match ? {
+        id: match.id,
+        status: match.status,
+        venue: publicVenue(match.venue),
+        participants: match.people.map((person) => ({
+          ...publicOffer(person, clientId),
+          accepted: match.accepted.has(person.clientId),
+          completed: match.completed.has(person.clientId),
+        })),
+        accepted_count: match.accepted.size,
+        completed_count: match.completed.size,
+        demo_available: match.people.some((person) => person.seeded),
+      } : null,
+      venues: venueAvailability(state.tables),
+      completed_count: report.completed_teams,
+      my_order: myOrder ? { ...publicOrder(myOrder), match_id: myOrder.matchId } : null,
+      orders: [...state.orders.values()].map(publicOrder),
+      report,
+    };
+  }
+
+  // 진행 중 신청은 중복을 막고, 완료한 팬은 이전 교환을 지정해 다시 신청할 수 있다.
+  function register(state, { client_id: clientId, have, want, match_id: previousId }) {
+    if (!CARDS.includes(have) || !CARDS.includes(want) || have === want) {
+      throw new ExchangeError(400, '가지고 있는 카드와 받고 싶은 카드를 다르게 골라 주세요.');
+    }
+    const waiting = state.waiting.get(clientId);
+    const current = state.matches.get(state.ownMatch.get(clientId));
+    const priorOffer = waiting ?? current?.people.find((person) => person.clientId === clientId);
+    if (waiting || (current && current.status !== 'completed')) {
+      if (priorOffer.have === have && priorOffer.want === want) return;
+      throw new ExchangeError(409, '진행 중인 교환 신청을 취소한 뒤 다시 등록해 주세요.');
+    }
+    if (current?.status === 'completed' && previousId !== current.id) {
+      if (priorOffer.have === have && priorOffer.want === want) return;
+      throw new ExchangeError(409, '완료한 교환 화면에서 새 교환을 시작해 주세요.');
+    }
+    if (previousId && !current) {
+      throw new ExchangeError(409, '이전에 완료한 교환 정보를 다시 확인해 주세요.');
+    }
+    const ordinal = state.nextLabel++;
+    state.waiting.set(clientId, { clientId, label: `팬 ${ordinal}`, ordinal, have, want, seeded: false });
+    assignTables(state);
+  }
+
+  // 취소한 팬의 신청만 없애고 상대 둘은 원래 순서로 다시 대기한다.
+  function cancel(state, clientId, match) {
+    if (!match) {
+      state.waiting.delete(clientId);
+      return;
+    }
+    if (match.status === 'cancelled' && match.cancelledBy === clientId) return;
+    if (match.status !== 'pending' && match.status !== 'confirmed') {
+      throw new ExchangeError(409, '이 교환은 더 이상 취소할 수 없어요.');
+    }
+    if (match.completed.size > 0) {
+      throw new ExchangeError(409, '현장에서 카드를 건넨 팬이 있어 교환을 취소할 수 없어요.');
+    }
+    match.status = 'cancelled';
+    match.cancelledBy = clientId;
+    match.venue.matchId = null;
+    for (const offer of match.people) {
+      const order = state.orders.get(state.ownOrder.get(offer.clientId));
+      if (order?.matchId === match.id && order.status === 'pending') order.status = 'cancelled';
+      state.ownMatch.delete(offer.clientId);
+      if (offer.clientId !== clientId) state.waiting.set(offer.clientId, offer);
+    }
+    assignTables(state);
+  }
+
+  // 의사를 표시한 조원만 집계하고 세 명 모두 같은 단계를 거쳐야 상태가 전환된다.
+  function confirmStep(match, clientId, action) {
+    if (match.status === 'cancelled') throw new ExchangeError(409, '이미 취소된 교환이에요.');
+    const demo = action.startsWith('demo-');
+    const onsite = action.endsWith('confirm');
+    const ids = demo ? match.people.filter((person) => person.seeded).map((person) => person.clientId) : [clientId];
+    if (ids.length === 0) throw new ExchangeError(409, '이 교환에는 시연 팬이 없어요.');
+    const marks = onsite ? match.completed : match.accepted;
+    if (ids.every((id) => marks.has(id))) return;
+    if (onsite && match.status !== 'confirmed') {
+      throw new ExchangeError(409, '세 사람이 모두 수락한 뒤 현장 교환을 확인해 주세요.');
+    }
+    for (const member of ids) marks.add(member);
+    if (marks.size === match.people.length) match.status = onsite ? 'completed' : 'confirmed';
+  }
+
+  function orderSet(state, clientId, matchId) {
+    const existing = state.orders.get(state.ownOrder.get(clientId));
+    if (existing && existing.matchId === matchId) return;
+    if (existing && existing.status !== 'cancelled') {
+      throw new ExchangeError(409, '이번 행사에 이미 요청한 세트가 있어요.');
+    }
+    const match = state.matches.get(state.ownMatch.get(clientId));
+    if (!match || match.id !== matchId || (match.status !== 'confirmed' && match.status !== 'completed')) {
+      throw new ExchangeError(409, '교환석을 확정한 뒤에 세트를 요청해 주세요.');
+    }
+    const person = match.people.find((member) => member.clientId === clientId);
+    const id = randomUUID();
+    state.orders.set(id, {
+      id,
+      clientId,
+      matchId,
+      label: person.label,
+      venue: publicVenue(match.venue),
+      status: 'pending',
+    });
+    state.ownOrder.set(clientId, id);
+  }
+
+  function cancelOrder(state, clientId, orderId) {
+    const order = state.orders.get(orderId);
+    if (!order || order.clientId !== clientId) throw new ExchangeError(404, '내 세트 요청을 찾을 수 없어요.');
+    if (order.status === 'verified') throw new ExchangeError(409, '확인된 구매는 매장에서 취소해 주세요.');
+    order.status = 'cancelled';
+  }
+
+  // 매장 화면은 시연용이며 실제 POS에 접속하지 않는다.
+  function changeCafeOrder(state, action, { order_id: orderId, venue_id: venueId, receipt_no: receiptNo }) {
+    const order = state.orders.get(orderId);
+    if (!order || order.venue.id !== venueId) throw new ExchangeError(404, '이 매장의 세트 요청을 찾을 수 없어요.');
+    if (action === 'void-order') {
+      order.status = 'cancelled';
+      return;
+    }
+    if (typeof receiptNo !== 'string') throw new ExchangeError(400, '시연 POS 주문번호를 입력해 주세요.');
+    const normalizedReceipt = receiptNo.trim().toUpperCase();
+    if (!RECEIPT_NUMBER.test(normalizedReceipt)) {
+      throw new ExchangeError(400, 'POS 주문번호에는 영문, 숫자, 하이픈, 밑줄만 입력해 주세요.');
+    }
+    if (order.status === 'verified' && order.receiptNo === normalizedReceipt) return;
+    if (order.status !== 'pending') throw new ExchangeError(409, '구매 확인 대기 중인 요청만 확인할 수 있어요.');
+    const receiptKey = `${venueId}:${normalizedReceipt}`;
+    if (state.receipts.has(receiptKey)) throw new ExchangeError(409, '이미 확인한 POS 주문번호예요.');
+    state.receipts.add(receiptKey);
+    order.receiptNo = normalizedReceipt;
+    order.reward = state.rewardsIssued < EVENT.reward_limit;
+    if (order.reward) state.rewardsIssued += 1;
+    order.status = 'verified';
+  }
+
+  function randomUUID() {
+    const bytes = new Uint8Array(16);
+    if (globalThis.crypto?.getRandomValues) {
+      crypto.getRandomValues(bytes);
+    } else {
+      for (let index = 0; index < bytes.length; index += 1) {
+        bytes[index] = Math.floor(Math.random() * 256);
+      }
+    }
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  const storageKey = 'photocard-triangle-galaxy-v1';
+
+  function loadState() {
+    try {
+      const value = localStorage.getItem(storageKey);
+      if (!value) return null;
+      const saved = JSON.parse(value);
+      if (typeof saved.runId !== 'string' || !Array.isArray(saved.tables)) return null;
+      return {
+        ...saved,
+        waiting: new Map(saved.waiting),
+        matches: new Map(saved.matches.map(([id, item]) => {
+          const { tableIndex, accepted, completed, ...match } = item;
+          const venue = saved.tables[tableIndex];
+          if (!venue) throw new Error('Invalid saved table');
+          return [id, { ...match, venue, accepted: new Set(accepted), completed: new Set(completed) }];
+        })),
+        ownMatch: new Map(saved.ownMatch),
+        orders: new Map(saved.orders),
+        ownOrder: new Map(saved.ownOrder),
+        receipts: new Set(saved.receipts),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        ...state,
+        waiting: [...state.waiting],
+        // Restore the link to the same table object so a cancellation reopens the slot.
+        matches: [...state.matches].map(([id, item]) => {
+          const { venue, accepted, completed, ...match } = item;
+          return [id, {
+            ...match,
+            tableIndex: state.tables.indexOf(venue),
+            accepted: [...accepted],
+            completed: [...completed],
+          }];
+        }),
+        ownMatch: [...state.ownMatch],
+        orders: [...state.orders],
+        ownOrder: [...state.ownOrder],
+        receipts: [...state.receipts],
+      }));
+    } catch {
+      // File viewers that block storage can still run the demo in memory.
+    }
+  }
+
+  function createExchange() {
+    let state = loadState() ?? initialState();
+    return {
+      read(clientId) {
+        return snapshot(state, clientId);
+      },
+      change(action, data) {
+        const { client_id: clientId, run_id: runId, match_id: matchId } = data;
+        if (runId !== state.runId) throw new ExchangeError(409, '시연이 초기화됐어요. 다시 확인해 주세요.');
+        if (action === 'reset') {
+          state = initialState();
+        } else if (action === 'register') {
+          register(state, data);
+        } else if (action === 'order-set') {
+          orderSet(state, clientId, matchId);
+        } else if (action === 'cancel-order') {
+          cancelOrder(state, clientId, data.order_id);
+        } else if (action === 'verify-order' || action === 'void-order') {
+          changeCafeOrder(state, action, data);
+        } else if (action === 'cancel' && !matchId) {
+          const current = state.matches.get(state.ownMatch.get(clientId));
+          if (!state.waiting.has(clientId) && current && current.status !== 'completed') {
+            throw new ExchangeError(409, '이미 교환 상대가 정해졌어요. 교환 화면에서 취소해 주세요.');
+          }
+          cancel(state, clientId);
+        } else {
+          const match = state.matches.get(matchId);
+          if (!match?.people.some((person) => person.clientId === clientId)) {
+            throw new ExchangeError(409, '현재 참여 중인 교환을 확인해 주세요.');
+          }
+          if (action === 'cancel') cancel(state, clientId, match);
+          else confirmStep(match, clientId, action);
+        }
+        saveState(state);
+        return snapshot(state, clientId);
+      },
+    };
+  }
+
+  return createExchange();
+})();
+
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const CARDS = {
+    star: { name: '별', symbol: '✦' },
+    moon: { name: '달', symbol: '☾' },
+    sun: { name: '해', symbol: '☀' },
+    empty: { name: '빈 카드 자리', symbol: '+' },
+  };
+  const annualCommonCost = 2_000_000;
+  const number = new Intl.NumberFormat('ko-KR');
+  const won = (value) => `${number.format(value)}원`;
+  const setText = (id, value) => { byId(id).textContent = value; };
+  const registerForm = byId('register-form');
+  const workspace = byId('workspace');
+  const venueSelect = byId('cafe-venue');
+  const clientId = 'local-demo-fan';
+  const roleViews = ['fan', 'cafe', 'organizer'];
+  const roleHeadings = { fan: 'title', cafe: 'cafe-title', organizer: 'report-title' };
+
+  let view;
+  let state;
+  let startingAgain = false;
+  let errorMessage = '';
+  let orderStamp = '';
+  let selectedVenue;
+
+  function selectView(focusHeading = false) {
+    const fragment = window.location.hash.slice(1);
+    if (fragment === 'main' && view) return;
+    const nextView = roleViews.includes(fragment) ? fragment : 'fan';
+    if (view === nextView) return;
+    view = nextView;
+
+    for (const role of roleViews) {
+      byId('view-' + role).hidden = view !== role;
+      const link = byId('link-' + role);
+      if (view === role) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    const tabTitle = byId('link-' + view).textContent.trim();
+    document.title = view === 'fan' ? '포카 삼각 교환소' : `${tabTitle} · 포카 삼각 교환소`;
+    if (state) {
+      errorMessage = '';
+      receive(state);
+      showErrors();
+    }
+    if (focusHeading) {
+      window.scrollTo(0, 0);
+      const heading = byId(roleHeadings[view]);
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+
+  function showErrors() {
+    const notice = byId('notice');
+    notice.hidden = !errorMessage;
+    byId('loading').hidden = Boolean(state || errorMessage);
+    const text = notice.querySelector('p');
+    if (text.textContent !== errorMessage) text.textContent = errorMessage;
+    if (errorMessage) notice.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderStage() {
+    const status = state.match?.status;
+    let stage = 'apply';
+    if (!startingAgain) {
+      if (status === 'completed') stage = 'completed';
+      else if (status === 'confirmed') stage = 'visit';
+      else if (state.my_offer) stage = 'match';
+    }
+
+    const fanView = byId('view-fan');
+    fanView.dataset.stage = stage;
+    const steps = ['apply', 'match', 'visit', 'completed'];
+    const activeIndex = steps.indexOf(stage);
+    const currentStep = stage === 'completed' ? 'visit' : stage;
+    for (const item of fanView.querySelectorAll('.step-rail [data-step]')) {
+      const index = steps.indexOf(item.dataset.step);
+      item.dataset.done = String(index >= 0 && index < activeIndex);
+      if (item.dataset.step === currentStep) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+      if (item.dataset.step === 'visit') {
+        if (stage === 'completed') item.setAttribute('aria-label', '현장 교환 완료');
+        else item.removeAttribute('aria-label');
+      }
+    }
+  }
+
+  // 각 포카 아래에 해당 팬이 찾는 카드를 표시한다.
+  function cardCell(person) {
+    const cell = byId('card-cell').content.firstElementChild.cloneNode(true);
+    const type = person?.have ?? 'empty';
+    const card = CARDS[type];
+    cell.querySelector('.art-card').dataset.card = type;
+    cell.querySelector('.art-symbol').textContent = card.symbol;
+    cell.querySelector('.art-label').textContent = person?.mine ? '내 카드' : '';
+    cell.querySelector('.card-name').textContent = person ? `${card.name} 카드` : card.name;
+    cell.querySelector('.card-note').textContent = person ? `${CARDS[person.want].name} 카드 원함` : '다음 참가자를 기다려요';
+    return cell;
+  }
+
+  // 연결선은 세 사람이 서로 원하는 카드가 이어졌을 때만 보여 준다.
+  function renderBoard() {
+    const match = startingAgain ? null : state.match;
+    const waiting = state.participants;
+    const shown = match?.participants ?? waiting.slice(0, 3);
+    const cells = [];
+    for (let index = 0; index < 3; index += 1) {
+      cells.push(cardCell(shown[index]));
+      if (index !== 2) {
+        const connector = document.createElement('span');
+        connector.className = 'connector';
+        connector.setAttribute('aria-hidden', 'true');
+        connector.textContent = match ? '→' : '·';
+        cells.push(connector);
+      }
+    }
+    byId('sequence').replaceChildren(...cells);
+    byId('sequence').dataset.matched = String(Boolean(match));
+    byId('board-title').textContent = match ? '세 장이 이어졌어요' : '교환 대기 중';
+    byId('board-description').textContent = match
+      ? '각 카드 아래에 그 팬이 갖고 싶은 카드가 표시돼요.'
+      : '받고 싶은 카드를 가진 다음 팬을 찾아요.';
+    byId('board-state').textContent = match ? '삼각 매칭' : `${waiting.length}명 대기`;
+    byId('board-state').dataset.matched = String(Boolean(match));
+    const chain = byId('chain');
+    if (match) {
+      const cycle = [...match.participants, match.participants[0]];
+      chain.textContent = `보유 카드 → 받고 싶은 카드  ${cycle.map((person) => CARDS[person.have].name).join(' → ')}`;
+    } else {
+      chain.textContent = waiting.length === 2
+        && waiting.some(({ have, want }) => have === 'star' && want === 'moon')
+        && waiting.some(({ have, want }) => have === 'moon' && want === 'sun')
+        ? '별은 달을, 달은 해를 찾아요. 해를 가진 팬이 별을 원하면 세 장이 이어져요.'
+        : '세 사람이 원하는 카드가 한 바퀴로 이어지면 장소를 배정해요.';
+    }
+  }
+
+  function actionButton(action, label, style) {
+    const button = document.createElement('button');
+    button.id = `action-${action}`;
+    button.dataset.action = action;
+    button.type = 'button';
+    button.className = style;
+    button.textContent = label;
+    return button;
+  }
+
+  function showMatchDetails(title, description, match, actions) {
+    byId('match-title').textContent = title;
+    byId('match-description').textContent = description;
+    byId('assignment').hidden = !match;
+    if (match) {
+      byId('assignment-label').textContent = match.status === 'pending' ? '예정 교환석' : '확정 교환석';
+      byId('assignment-venue').textContent = match.venue.name;
+      byId('assignment-time').textContent = match.venue.time;
+      byId('assignment-time').dateTime = match.venue.time;
+    }
+    const rows = match?.participants.map((person) => {
+      const row = document.createElement('li');
+      const label = document.createElement('strong');
+      label.textContent = person.mine ? '나' : person.label;
+      const status = document.createElement('span');
+      status.textContent = ({
+        pending: person.accepted ? '수락' : '응답 대기',
+        confirmed: person.completed ? '교환 확인' : '현장 확인 대기',
+        completed: '교환 확인',
+      })[match.status];
+      row.dataset.checked = String(match.status === 'pending' ? person.accepted : person.completed);
+      row.append(label, status);
+      return row;
+    }) ?? [];
+    byId('participants').hidden = rows.length === 0;
+    byId('participants').replaceChildren(...rows);
+    byId('actions').replaceChildren(...actions.map((button) => actionButton(...button)));
+  }
+
+  // 수락 마감 전에는 예상 교환석을, 세 명이 수락하면 확정 교환석을 표시한다.
+  function renderApplication() {
+    const { my_offer: offer, match } = state;
+    const canRegister = (!offer && !match) || (match?.status === 'completed' && startingAgain);
+    byId('joining').hidden = !canRegister;
+    byId('match-details').hidden = canRegister;
+    if (canRegister) return;
+    if (!match) {
+      showMatchDetails('다른 팬을 기다려요', `${CARDS[offer.have].name} 카드를 내고 ${CARDS[offer.want].name} 카드를 받아요.`, null, [
+        ['cancel', '신청 취소', 'text-action'],
+      ]);
+      return;
+    }
+
+    const me = match.participants.find((person) => person.mine);
+    if (match.status === 'pending') {
+      const actions = [];
+      if (!me.accepted) actions.push(['accept', '교환 수락하기', 'primary']);
+      if (match.participants.some((person) => person.is_demo && !person.accepted)) {
+        actions.push(['demo-accept', '시연 참가자 수락', 'secondary']);
+      }
+      actions.push(['cancel', '신청 취소', 'text-action']);
+      showMatchDetails('삼각 교환이 잡혔어요', `${match.accepted_count}/3명이 수락했어요. 세 명이 수락하면 교환석을 확정해요.`, match, actions);
+    } else if (match.status === 'confirmed') {
+      const actions = [];
+      const myIndex = match.participants.indexOf(me);
+      const recipient = match.participants[(myIndex + 2) % 3];
+      if (!me.completed) actions.push(['confirm', '현장에서 교환 완료', 'primary']);
+      if (match.participants.some((person) => person.is_demo && !person.completed)) {
+        actions.push(['demo-confirm', '시연 참가자 완료', 'secondary']);
+      }
+      if (match.completed_count === 0) actions.push(['cancel', '예약 취소', 'text-action']);
+      showMatchDetails('교환석이 확정됐어요', `${CARDS[me.have].name} 카드를 ${recipient.label}에게 건네고, ${CARDS[me.want].name} 카드를 받아요.`, match, actions);
+    } else {
+      showMatchDetails('세 사람 모두 교환 완료', `받고 싶었던 ${CARDS[me.want].name} 카드가 내 컬렉션에 들어왔어요.`, match, [
+        ['again', '새 교환 신청하기', 'primary'],
+      ]);
+    }
+  }
+
+  function renderVenues() {
+    const cafes = state.venues.map((venue) => {
+      const row = document.createElement('li');
+      const details = document.createElement('div');
+      const name = document.createElement('strong');
+      const time = document.createElement('span');
+      name.textContent = venue.name;
+      time.textContent = '다음 회차 ' + (venue.available ? venue.time : '마감');
+      details.append(name, time);
+
+      const status = document.createElement('span');
+      status.className = 'cafe-status';
+      status.dataset.available = String(venue.available);
+      status.textContent = venue.available ? '배정 가능' : '마감';
+      const rounds = document.createElement('ul');
+      rounds.className = 'venue-rounds';
+      rounds.setAttribute('aria-label', '회차별 남은 팀 자리');
+      for (const round of venue.rounds) {
+        const slot = document.createElement('li');
+        slot.className = 'venue-round';
+        const label = document.createElement('time');
+        label.dateTime = round.time;
+        label.textContent = round.time;
+        const remaining = document.createElement('span');
+        remaining.textContent = round.available_teams ? `${round.available_teams}팀` : '마감';
+        slot.append(label, remaining);
+        rounds.append(slot);
+      }
+      row.append(details, status, rounds);
+      return row;
+    });
+    byId('venues').replaceChildren(...cafes);
+    byId('completed-count').textContent = `완료된 교환 ${state.completed_count}건`;
+  }
+
+  function renderMenu() {
+    const { event, match, my_order: order } = state;
+    setText('menu-name', event.menu_name);
+    setText('menu-price', won(event.menu_price));
+    const message = byId('menu-status');
+    message.dataset.status = order?.status ?? '';
+    const actions = byId('menu-actions');
+    const confirmedMatch = match?.status === 'confirmed' || match?.status === 'completed';
+    const canOrder = confirmedMatch && !startingAgain;
+    actions.replaceChildren();
+    if (order?.status === 'pending') {
+      message.textContent = `주문을 요청했어요. ${order.venue_name}에서 결제하면 카페가 확인해요.`;
+      actions.append(actionButton('cancel-order', '세트 주문 취소', 'text-action'));
+    } else if (order?.status === 'verified') {
+      message.textContent = order.reward
+        ? '구매 확인 완료. 카페에서 기념카드 한 장을 받아요.'
+        : '카페에서 세트 구매를 확인했어요.';
+    } else if (order?.status === 'cancelled' && match?.id === order.match_id) {
+      message.textContent = '세트 주문이 취소됐어요. 교환은 계속할 수 있어요.';
+    } else if (canOrder) {
+      message.textContent = '선택 주문이에요. 배정된 카페에서 결제해요.';
+      actions.append(actionButton('order-set', '세트 주문 요청', 'secondary'));
+    } else {
+      message.textContent = '교환이 확정된 뒤 선택할 수 있어요. 결제는 카페에서 해요.';
+    }
+  }
+
+  function renderCafeOrder(order, position, drafts) {
+    const row = byId('cafe-order').content.firstElementChild.cloneNode(true);
+    const pending = order.status === 'pending';
+    const verified = order.status === 'verified';
+    row.querySelector('.order-fan').textContent = order.label;
+    const status = row.querySelector('.order-status');
+    status.dataset.status = order.status;
+    status.textContent = pending ? '확인 대기' : verified ? '구매 확인' : '취소';
+    const details = [order.time, won(order.amount)];
+    if (order.receipt_no) details.push(`POS ${order.receipt_no}`);
+    if (verified && order.reward) details.push('기념카드');
+    row.querySelector('.order-meta').textContent = details.join(' · ');
+    const form = row.querySelector('form');
+    form.hidden = !pending;
+    if (pending) {
+      form.dataset.orderId = order.id;
+      form.dataset.venueId = order.venue_id;
+      const input = form.elements.receipt_no;
+      input.id = `receipt-${order.id}`;
+      input.placeholder = `예: GJ-${1024 + position}`;
+      input.value = drafts.get(order.id) ?? '';
+    }
+    const cancel = row.querySelector('[data-action="void-order"]');
+    cancel.hidden = !verified;
+    if (verified) {
+      cancel.dataset.orderId = order.id;
+      cancel.dataset.venueId = order.venue_id;
+    }
+    return row;
+  }
+
+  function renderCafe(intent) {
+    const { event, report, venues, orders } = state;
+    if (!venueSelect.options.length) {
+      venueSelect.replaceChildren(...venues.map(({ id, name }) => new Option(name, id)));
+    }
+    const venueId = selectedVenue ?? state.my_order?.venue_id ?? state.match?.venue.id ?? venues[0].id;
+    venueSelect.value = venueId;
+    const totals = report.venue_totals.find(({ id }) => id === venueId);
+    const visible = orders.filter(({ venue_id }) => venue_id === venueId);
+    const waiting = visible.filter(({ status }) => status === 'pending');
+    const processed = visible.filter(({ status }) => status !== 'pending').reverse();
+    setText('cafe-event', event.name);
+    setText('cafe-pending', `${waiting.length}건`);
+    setText('cafe-verified', `${totals.verified_orders}건`);
+    setText('cafe-sales', won(totals.store_sales));
+    setText('cafe-settlement', won(totals.store_settlement));
+    setText('cafe-disclosure', `카페 정산 기준은 확인 구매 1건당 ${won(event.verification_fee)}이에요. 시연에서는 모의 POS 주문번호를 입력해 주세요.`);
+    const cafeMargin = event.menu_net - event.menu_variable_cost;
+    setText('cafe-unit-net', won(event.menu_net));
+    setText('cafe-unit-cost', won(event.menu_variable_cost));
+    setText('cafe-unit-margin', won(cafeMargin));
+    setText('cafe-unit-with-fee', won(cafeMargin + event.verification_fee));
+
+    const signature = JSON.stringify([state.run_id, venueId, visible]);
+    if (signature === orderStamp) return;
+    orderStamp = signature;
+    const draftForms = [...byId('pending-orders').querySelectorAll('form[data-order-id]')];
+    const drafts = new Map(draftForms.map((form) => [form.dataset.orderId, form.elements.receipt_no.value]));
+    const focused = document.activeElement?.id;
+    byId('pending-orders').replaceChildren(...waiting.map((order, index) => renderCafeOrder(order, index, drafts)));
+    byId('processed-orders').replaceChildren(...processed.map((order, index) => renderCafeOrder(order, index, drafts)));
+    byId('pending-empty').hidden = waiting.length > 0;
+    byId('history-empty').hidden = processed.length > 0;
+    if (intent === 'verify-order' || intent === 'void-order') byId('pending-title').focus({ preventScroll: true });
+    else if (focused?.startsWith('receipt-')) byId(focused)?.focus({ preventScroll: true });
+  }
+
+  function reportVenue(totals) {
+    const row = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = totals.name;
+    const counts = document.createElement('span');
+    counts.textContent = `확정 ${totals.confirmed_teams}팀 · 완료 ${totals.completed_teams}팀 · 구매 ${totals.verified_orders}건`;
+    const revenue = document.createElement('b');
+    revenue.textContent = won(totals.store_sales);
+    row.append(title, counts, revenue);
+    return row;
+  }
+
+  function renderReport() {
+    const { event, report } = state;
+    setText('organizer-event', `${event.district} · ${event.name}`);
+    setText('report-capacity', `카페 ${event.venue_count}곳 · ${event.session_count}회차 · 최대 ${event.seat_capacity}명`);
+    setText('report-reserved', `${report.reserved_people}명`);
+    setText('report-completed', `${report.completed_people}명`);
+    setText('report-verified', `${report.verified_orders}건`);
+    setText('report-sales', won(report.store_sales));
+    const progress = byId('purchase-progress');
+    if (progress) {
+      progress.max = event.purchase_goal;
+      progress.value = report.verified_orders;
+      progress.setAttribute('aria-valuetext', `목표 ${event.purchase_goal}건 중 ${report.verified_orders}건 확인`);
+    }
+    if (byId('purchase-progress-label')) setText('purchase-progress-label', `${report.verified_orders} / ${event.purchase_goal}건`);
+    setText('report-gross', won(event.package_gross));
+    setText('report-deliverables', `카페 ${event.venue_count}곳 · 회차 운영 · 구매·교환 리포트`);
+    setText('report-net', won(event.package_net));
+    setText('report-fixed', won(event.fixed_cost));
+    setText('report-fee-label', `카페 확인비 (${report.verified_orders}건)`);
+    setText('report-fees', won(report.store_settlement));
+    setText('report-cost', won(report.direct_cost));
+    setText('report-margin', won(report.contribution));
+    byId('report-venues').replaceChildren(...report.venue_totals.map(reportVenue));
+
+    const projectedCost = event.fixed_cost + event.verification_fee * event.purchase_goal;
+    const projectedContribution = event.package_net - projectedCost;
+    setText('projection-result', `확인 구매 ${event.purchase_goal}건을 가정하면 카페 결제액 ${won(event.menu_price * event.purchase_goal)}, 행사 직접비 ${won(projectedCost)}, 플랫폼 공헌이익 ${won(projectedContribution)}이에요.`);
+    setText('projection-break-even', `연 공통비 ${won(annualCommonCost)} 가정 시 손익분기점은 유료 행사 ${Math.ceil(annualCommonCost / projectedContribution)}회예요.`);
+  }
+
+  // 시연 결과를 현재 역할 화면에 반영하고 키보드 초점을 이어준다.
+  function receive(next, intent = '') {
+    const focused = document.activeElement?.id;
+    const announcement = byId('announcement');
+    const oldTitle = byId('match-details').hidden ? '' : byId('match-title').textContent;
+    if (state?.run_id !== next.run_id || intent === 'register') startingAgain = false;
+    if (intent === 'reset') {
+      registerForm.reset();
+      selectedVenue = undefined;
+    }
+    state = next;
+    byId('reset').disabled = false;
+    workspace.hidden = false;
+    if (view === 'cafe') {
+      renderCafe(intent);
+      if (intent === 'verify-order') announcement.textContent = '구매 확인을 기록했어요.';
+      if (intent === 'void-order') announcement.textContent = '구매 확인을 취소했어요.';
+      return;
+    }
+    if (view === 'organizer') {
+      renderReport();
+      return;
+    }
+
+    setText('fan-event', state.event.name);
+    setText('fan-district', state.event.district);
+    setText('fan-capacity', `카페 ${state.event.venue_count}곳 · 교환석 ${state.event.seat_capacity}명`);
+    renderStage();
+    renderBoard();
+    renderApplication();
+    renderMenu();
+    renderVenues();
+    validateForm();
+
+    const showTitle = !byId('match-details').hidden;
+    const title = byId('match-title');
+    if (showTitle && oldTitle !== title.textContent) announcement.textContent = title.textContent;
+    if (focused === 'register' && showTitle) {
+      title.focus();
+    } else if (focused?.startsWith('action-')) {
+      const priorButton = byId(focused);
+      if (priorButton) priorButton.focus({ preventScroll: true });
+      else if (focused === 'action-order-set' || focused === 'action-cancel-order') {
+        const menuButton = byId('menu-actions').querySelector('button');
+        if (menuButton) menuButton.focus({ preventScroll: true });
+      } else if (showTitle) title.focus({ preventScroll: true });
+      else registerForm.querySelector('input:checked').focus({ preventScroll: true });
+    }
+  }
+
+  function validateForm() {
+    const fields = new FormData(registerForm);
+    const same = fields.get('have') === fields.get('want');
+    byId('choice-note').hidden = !same;
+    byId('register').disabled = same;
+    return !same;
+  }
+
+  function load() {
+    errorMessage = '';
+    try {
+      receive(offlineExchange.read(clientId));
+    } catch {
+      errorMessage = '시연을 불러오지 못했어요. 다시 확인해 주세요.';
+    }
+    showErrors();
+  }
+
+  function change(action, values = {}) {
+    if (!state) return;
+    errorMessage = '';
+    try {
+      const next = offlineExchange.change(action, {
+        ...values,
+        client_id: clientId,
+        run_id: state.run_id,
+      });
+      receive(next, action);
+    } catch (error) {
+      errorMessage = error.message || '시연 요청을 처리하지 못했어요.';
+    }
+    showErrors();
+  }
+
+  registerForm.addEventListener('change', validateForm);
+  registerForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!state || !validateForm()) return;
+    const fields = new FormData(registerForm);
+    const offer = { have: fields.get('have'), want: fields.get('want') };
+    if (state.match?.status === 'completed') offer.match_id = state.match.id;
+    change('register', offer);
+  });
+
+  venueSelect.addEventListener('change', () => {
+    selectedVenue = venueSelect.value;
+    errorMessage = '';
+    renderCafe();
+    showErrors();
+  });
+
+  byId('pending-orders').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const receipt = form.elements.receipt_no.value.trim();
+    if (!receipt) {
+      form.elements.receipt_no.value = '';
+      form.reportValidity();
+      return;
+    }
+    change('verify-order', { order_id: form.dataset.orderId, venue_id: form.dataset.venueId, receipt_no: receipt });
+  });
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const { action } = button.dataset;
+    if (action === 'refresh') {
+      load();
+    } else if (action === 'again') {
+      startingAgain = true;
+      renderStage();
+      renderBoard();
+      renderApplication();
+      renderMenu();
+      registerForm.querySelector('input:checked').focus();
+    } else if (action === 'reset') {
+      if (window.confirm('지금까지의 시연을 초기화할까요?')) change('reset');
+    } else if (action === 'cancel-order') {
+      change(action, { order_id: state.my_order.id });
+    } else if (action === 'void-order') {
+      if (window.confirm('카페의 구매 확인을 취소할까요?')) {
+        change(action, { order_id: button.dataset.orderId, venue_id: button.dataset.venueId });
+      }
+    } else {
+      const matchId = state?.match?.id;
+      change(action, matchId ? { match_id: matchId } : {});
+    }
+  });
+
+  window.addEventListener('hashchange', () => selectView(true));
+  selectView();
+  load();
+})();
+</script>
+  </body>
+</html>
