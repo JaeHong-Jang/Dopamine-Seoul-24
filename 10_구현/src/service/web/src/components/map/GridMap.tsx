@@ -8,7 +8,6 @@ import { deltaColor, nf, signedPct, walkMin } from '../../lib/format';
 import { BASEMAP_OPTIONS, resolveBasemapSpec, type BasemapId } from './basemaps';
 import {
   STATION_LINES,
-  detourRouteCoords,
   landmarksGeoJSON,
   ringsGeoJSON,
   roadsGeoJSON,
@@ -16,6 +15,8 @@ import {
   subwayGeoJSON,
 } from './dongdaemunMap';
 import { cellRing, cellsBounds } from './geo';
+import { getSubwayGraph, walkRoute, walkThrough } from '../../lib/routing';
+import type { SubwayGraph } from '../../lib/routing';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 
@@ -122,23 +123,37 @@ function cellsGeoJSON(
   };
 }
 
-// 우회 경로 GeoJSON
-function detourGeoJSON(venue: LngLat, detour?: DetourOverlay | null): FeatureCollection<LineString> {
+// 경로 좌표열 캐시: 혼잡 역 선과 우회 선을 라우팅 결과(또는 직선)로 그린다
+interface RoutedDetour {
+  congested: LngLat[];
+  alt: LngLat[];
+  routed: boolean; // 두 구간 모두 Dijkstra로 해결했는지
+}
+
+function detourGeoJSON(venue: LngLat, detour: DetourOverlay | null, routed: RoutedDetour | null): FeatureCollection<LineString> {
   if (!detour) return { type: 'FeatureCollection', features: [] };
+  // 라우팅 결과가 아직 없으면 두 점 직선을 임시로 보여 준다 (바뀌면 다시 그려짐)
+  const congested = routed?.congested ?? [venue, detour.congestedStation.lngLat];
+  const alt = routed?.alt ?? [venue, detour.alley.lngLat, detour.altStation.lngLat];
   return {
     type: 'FeatureCollection',
     features: [
-      {
-        type: 'Feature',
-        properties: { kind: 'congested' },
-        geometry: { type: 'LineString', coordinates: [venue, detour.congestedStation.lngLat] },
-      },
-      {
-        type: 'Feature',
-        properties: { kind: 'alt' },
-        geometry: { type: 'LineString', coordinates: detourRouteCoords(venue, detour.alley.lngLat, detour.altStation.lngLat) },
-      },
+      { type: 'Feature', properties: { kind: 'congested' }, geometry: { type: 'LineString', coordinates: congested } },
+      { type: 'Feature', properties: { kind: 'alt' }, geometry: { type: 'LineString', coordinates: alt } },
     ],
+  };
+}
+
+// 실제 지하철 노선 GeoJSON (OSM 기반). 그래프가 없으면 null
+function realSubwayGeoJSON(graph: SubwayGraph): FeatureCollection<LineString> {
+  const colorOf = Object.fromEntries(graph.lines.map((l) => [l.ref, l.color]));
+  return {
+    type: 'FeatureCollection',
+    features: graph.edges.map(([a, b, ref, coords], i) => ({
+      type: 'Feature',
+      properties: { id: `sub-${i}`, name: `${ref}호선`, color: colorOf[ref] ?? '#8e968f', ref, from: a, to: b },
+      geometry: { type: 'LineString', coordinates: coords },
+    })),
   };
 }
 
@@ -211,6 +226,10 @@ export function GridMap(props: Props) {
   const onSelect = useRef(onSelectAlley);
   onSelect.current = onSelectAlley;
   const [hover, setHover] = useState<HoverInfo | null>(null);
+  // Dijkstra로 푼 우회 경로 좌표열. 라우팅이 끝나면 지도의 detour 레이어가 이걸로 다시 그려진다
+  const [routedDetour, setRoutedDetour] = useState<RoutedDetour | null>(null);
+  // OSM 기반 실제 지하철 노선 geometry (한 번 로드, 로드 전에는 기본 하드코딩 사용)
+  const [realSubway, setRealSubway] = useState<SubwayGraph | null>(null);
 
   const spec = useMemo(() => resolveBasemapSpec(basemap, vworldKey), [basemap, vworldKey]);
   const hasRealMap = spec.kind !== 'offline';
@@ -433,7 +452,7 @@ export function GridMap(props: Props) {
       });
 
       // 5. 분산 우회 동선
-      m.addSource('detour', { type: 'geojson', data: detourGeoJSON(venue.lngLat, latest.current.detour) });
+      m.addSource('detour', { type: 'geojson', data: detourGeoJSON(venue.lngLat, latest.current.detour, null) });
       m.addLayer({
         id: 'detour-hot',
         type: 'line',
@@ -553,8 +572,50 @@ export function GridMap(props: Props) {
   useEffect(() => {
     const m = map.current;
     const src = m?.getSource('detour') as GeoJSONSource | undefined;
-    src?.setData(detourGeoJSON(venue.lngLat, detour));
+    src?.setData(detourGeoJSON(venue.lngLat, detour, routedDetour));
+  }, [venue.lngLat, detour, routedDetour]);
+
+  // detour가 바뀌면 Dijkstra로 보행 경로를 다시 푼다. async라서 바뀔 때마다 알리버트(invalidate)
+  useEffect(() => {
+    if (!detour) {
+      setRoutedDetour(null);
+      return;
+    }
+    let alive = true;
+    (async () => {
+      const [cong, alt] = await Promise.all([
+        walkRoute(venue.lngLat, detour.congestedStation.lngLat),
+        walkThrough([venue.lngLat, detour.alley.lngLat, detour.altStation.lngLat]),
+      ]);
+      if (!alive) return;
+      setRoutedDetour({
+        congested: cong.coords,
+        alt: alt.coords,
+        routed: cong.mode === 'walk' && alt.mode === 'walk',
+      });
+    })();
+    return () => {
+      alive = false;
+    };
   }, [venue.lngLat, detour]);
+
+  // 지하철 그래프를 한 번 로드. 로드되면 'subway' 소스를 실제 geometry로 교체한다
+  useEffect(() => {
+    let alive = true;
+    getSubwayGraph().then((g) => {
+      if (alive && g) setRealSubway(g);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const m = map.current;
+    const src = m?.getSource('subway') as GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData(realSubway ? realSubwayGeoJSON(realSubway) : subwayGeoJSON());
+  }, [realSubway]);
 
   // 보조 레이어 표시 토글
   useEffect(() => {
