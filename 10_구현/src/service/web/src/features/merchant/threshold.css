@@ -1,0 +1,24 @@
+/* 연장 기준선 카드 · 시민 약속 · 장치 효과 공용 스타일 */
+.th-card { margin-top: var(--s-4); padding: var(--s-5); border-radius: var(--r-card); background: var(--bg-alt); border: 1px solid var(--line-soft); }
+.th-card.is-confirmed { background: var(--ok-soft); border-color: var(--ok); }
+.th-card.is-expired { opacity: 0.75; }
+.th-k { margin: 0; font-size: var(--fs-caption); color: var(--ink-3); font-weight: 600; }
+.th-title { margin: var(--s-1) 0 var(--s-3); font-size: 1.2rem; line-height: 1.4; }
+.th-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); }
+.th-form select { font: inherit; padding: 6px 8px; border-radius: var(--r-chip); border: 1px solid var(--line); background: var(--bg); }
+.th-stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
+.th-stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); font-size: 1.1rem; cursor: pointer; }
+.th-stepper strong { min-width: 3.2em; text-align: center; font-size: 1.15rem; }
+.th-bar { height: 10px; border-radius: var(--r-pill); background: var(--line-soft); overflow: hidden; }
+.th-bar span { display: block; height: 100%; background: var(--action); transition: width 0.4s ease; }
+.is-confirmed .th-bar span { background: var(--ok); }
+.th-pledges { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: grid; gap: var(--s-1); }
+.th-pledges li { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-small); }
+.th-pledges li > :nth-child(2) { flex: 1; color: var(--ink-2); }
+.th-ok { color: var(--ok); font-weight: 600; }
+.th-tools { display: flex; gap: var(--s-2); margin-top: var(--s-3); }
+.th-err { color: var(--bad); font-size: var(--fs-small); margin: var(--s-2) 0 0; }
+.th-sim { display: inline-block; padding: 2px 8px; border-radius: var(--r-pill); background: var(--warn-soft); color: var(--warn); font-size: var(--fs-caption); font-weight: 700; }
+.th-arms { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin: var(--s-3) 0; }
+.th-arm { padding: var(--s-3); border-radius: var(--r-panel); border: 1px solid var(--line-soft); }
+.th-arm strong { display: block; font-size: 1.6rem; }

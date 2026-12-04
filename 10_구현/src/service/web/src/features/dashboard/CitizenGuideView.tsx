@@ -12,6 +12,7 @@ import { nf, signedPct, walkMin } from '../../lib/format';
 import { GridMap } from '../../components/map/GridMap';
 import type { BasemapId } from '../../components/map/basemaps';
 import { KindTag } from '../../components/evidence/Evidence';
+import { PledgeSection } from './PledgeSection';
 
 interface SampleSpot {
   id: string;
@@ -139,16 +140,22 @@ export function CitizenGuideView({
       if (Array.isArray(next)) setCommitments(next);
     };
     window.addEventListener('night-alley-commitments-update', onUpdate);
+    // 다른 기기(심사위원 휴대폰 ↔ 상인 화면)에서 확정된 연장도 3초마다 반영
+    const poll = window.setInterval(() => loadCommitments().then((items) => alive && setCommitments(items)), 3000);
     return () => {
       alive = false;
+      window.clearInterval(poll);
       window.removeEventListener('night-alley-commitments-update', onUpdate);
     };
   }, []);
 
-  // 상인 탭에서 확정한 가게를 최상단에 통합
+  // 같은 행사의 확정 가게를 예시 가게 위에 표시한다.
   const allSpots = useMemo<SampleSpot[]>(() => {
-    const liveSpots: SampleSpot[] = commitments.map((c) => {
+    const eventCommitments = commitments.filter((c) => !c.eventId || c.eventId === up.id);
+    const liveSpots: SampleSpot[] = eventCommitments.map((c) => {
       const al = alleyById(c.alleyId);
+      const confirmedAtKr = c.confirmedAt ? `${c.confirmedAt}에 ` : '';
+      const confirmedAtEn = c.confirmedAt ? ` at ${c.confirmedAt}` : '';
       return {
         id: c.id,
         alleyId: c.alleyId,
@@ -159,13 +166,13 @@ export function CitizenGuideView({
         openUntil: c.openUntil,
         nightPass: c.nightPass,
         tags: Array.from(new Set(['연장 확정', ...c.tags])),
-        noteKr: `${al?.name ?? '인근 골목'} · 방금(${c.confirmedAt}) 사장님이 평소(${c.usualClose})보다 연장 영업을 확정했어요`,
-        noteEn: `${al?.name ?? 'Nearby Alley'} · Confirmed open late by owner at ${c.confirmedAt}`,
+        noteKr: `${al?.name ?? '인근 골목'} · ${confirmedAtKr}연장 영업 확정 (평소 마감 ${c.usualClose})`,
+        noteEn: `${al?.name ?? 'Nearby Alley'} · Extended hours confirmed${confirmedAtEn}`,
         isLiveMerchant: true,
       };
     });
     return [...liveSpots, ...SAMPLE_SPOTS];
-  }, [commitments]);
+  }, [commitments, up.id]);
 
   const filteredSpots = useMemo(() => {
     if (filter === '전체') return allSpots;
@@ -278,6 +285,8 @@ export function CitizenGuideView({
           </div>
         </div>
       </section>
+
+      <PledgeSection eventId={up.id} lang={lang} />
 
       {/* 하단 2단: 좌측 지금 열린 골목 가게 + 우측 실시간 우회 지도 & 밤패스 인증 */}
       <div className="citizen-grid">

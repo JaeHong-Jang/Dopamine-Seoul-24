@@ -8,6 +8,7 @@ import { TimeBand } from '../../components/charts/TimeBand';
 import { KindTag, NumChip, WrittenBy } from '../../components/evidence/Evidence';
 import { currentMode } from '../../app/ModePill';
 import { resolveKey } from './coach/keys';
+import { ThresholdCard } from './ThresholdCard';
 
 // 키로 엔진 값을 불러와 칩으로 보여 준다 (코치와 같은 경로)
 function Num({ k }: { k: string }) {
@@ -148,6 +149,10 @@ export function Tonight({ alleyId, preview = false }: { alleyId: string; preview
           <p className="m-action-title">평소({usualClose})대로 영업하셔도 돼요</p>
           <p className="caption">{usualClose} 이후에는 평소 대비 15% 이상 뚜렷하게 늘지 않는 것으로 예상돼요.</p>
         </section>
+      )}
+
+      {!preview && (
+        <ThresholdCard alleyId={alleyId} eventId={up.id} usualClose={usualClose} suggestedUntil={o.extendUntil} />
       )}
 
       {!preview && (

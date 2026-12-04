@@ -417,6 +417,8 @@ export async function saveSeoulApiKey(apiKey: string): Promise<SeoulLiveSnapshot
 
 // 상인 오늘 밤 연장 확정 -> 시민 야간 가이드 실시간 동기화
 export interface MerchantCommitment {
+  source?: 'threshold';
+  eventId?: string;
   id: string;
   alleyId: string;
   storeName: string;
@@ -448,7 +450,8 @@ function writeLocalCommitments(items: MerchantCommitment[]) {
 }
 
 export async function loadCommitments(): Promise<MerchantCommitment[]> {
-  const local = readLocalCommitments();
+  // 기준선의 연장 확정은 서버 상태를 따른다. 이전 데모의 캐시를 다시 노출하지 않는다.
+  const local = readLocalCommitments().filter((item) => item.source !== 'threshold' && !item.id.startsWith('th-'));
   if (isOfflineMapForced()) return local;
   const base = await ensureApiBase();
   try {
@@ -459,7 +462,7 @@ export async function loadCommitments(): Promise<MerchantCommitment[]> {
     const remote: MerchantCommitment[] = Array.isArray(data.items) ? data.items : [];
     // 원격 + 로컬 병합 (id 기준 중복 제거)
     const map = new Map<string, MerchantCommitment>();
-    for (const it of [...remote, ...local]) map.set(it.id, it);
+    for (const it of [...local, ...remote]) map.set(it.id, it);
     const merged = Array.from(map.values());
     writeLocalCommitments(merged);
     return merged;
@@ -499,4 +502,83 @@ export async function saveCommitment(
     }
   }
   return nextLocal;
+}
+
+// 연장 영업 기준선 · 시민 약속 · A/B 효과 측정 (02_제품/02_기준선_프로토타입_설계.md)
+export interface Pledge {
+  code: string;
+  citizenId: string;
+  party: number;
+  arm: 'A' | 'B';
+  visited: boolean;
+  simulated?: boolean;
+}
+
+export interface Threshold {
+  id: string;
+  eventId: string;
+  alleyId: string;
+  storeName: string;
+  category: string;
+  need: number;
+  openUntil: string;
+  usualClose: string;
+  deadline: string;
+  pledges: Pledge[];
+  pledged: number;
+  status: 'open' | 'confirmed' | 'expired';
+}
+
+export interface ArmStat {
+  exposed: number;
+  visits: number;
+  per100: number;
+}
+
+export interface ArmSummary {
+  A: ArmStat;
+  B: ArmStat;
+  diffPer100: number;
+  ci95: [number, number];
+  simulated: boolean;
+  assumption?: { exposedPerArm: number; pA: number; pB: number; seed: number };
+}
+
+// 서버 JSON 요청 공통 처리 (실패 시 서버 메시지를 그대로 던진다)
+async function apiJson<T>(path: string, body?: unknown): Promise<T> {
+  const base = await ensureApiBase();
+  const res = await fetch(`${base}${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail ?? '서버 연결이 필요해요 (FastAPI :8000)');
+  return data as T;
+}
+
+export const fetchThresholds = () => apiJson<{ items: Threshold[] }>('/api/thresholds').then((d) => d.items);
+export const createThreshold = (input: Partial<Threshold> & { windowMin?: number }) =>
+  apiJson<Threshold>('/api/merchant/threshold', input);
+export const prefillThreshold = (id: string) => apiJson<Threshold>(`/api/merchant/threshold/${id}/prefill`, {});
+export const pledgeTo = (thresholdId: string, citizenId: string, party: number) =>
+  apiJson<{ pledge: Pledge; threshold: Threshold }>('/api/pledge', { thresholdId, citizenId, party });
+export const confirmVisit = (code: string) => apiJson<{ pledge: Pledge }>(`/api/pledge/${code}/visit`, {});
+export const recordExposure = (citizenId: string, eventId: string, arm: string | null) =>
+  apiJson<{ arm: 'A' | 'B' }>('/api/experiment/exposure', { citizenId, eventId, arm }).then((d) => d.arm);
+export const fetchExperimentSummary = (eventId: string) =>
+  apiJson<{ live: ArmSummary; simulated: ArmSummary; demo: { confirmedVisits: number } }>(
+    `/api/experiment/summary?eventId=${encodeURIComponent(eventId)}`,
+  );
+
+// 시연용 식별자는 일반 시민의 A/B 배정과 분리한다.
+export function citizenId(demoArm: 'A' | 'B' | null = null): string {
+  const key = demoArm ? `night_alley_citizen_demo_${demoArm}` : 'night_alley_citizen_id';
+  let id = window.localStorage.getItem(key);
+  if (!id) {
+    // http(LAN) 접속에선 crypto.randomUUID가 없을 수 있다
+    id = crypto.randomUUID?.() ?? `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    window.localStorage.setItem(key, id);
+  }
+  return id;
 }

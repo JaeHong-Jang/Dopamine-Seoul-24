@@ -1,4 +1,4 @@
-// 리포트 목록: 지난 행사마다 핵심 숫자 3개와 리포트 바로가기
+// 예정 행사의 운영 리포트와 지난 행사의 확산 측정 리포트 목록
 import { Link } from 'react-router';
 import { eventsFile, isSample } from '../../data';
 import { md } from '../../lib/format';
@@ -6,6 +6,8 @@ import { KindTag } from '../../components/evidence/Evidence';
 import { dwellText, eventMetrics } from '../report/metrics';
 
 export function Reports() {
+  const upcoming = eventsFile.upcoming;
+
   return (
     <section className="container d-page">
       <header className="d-head">
@@ -13,9 +15,17 @@ export function Reports() {
           행사 측정 리포트 {isSample && <KindTag kind="sample" />}
         </p>
         <h1 className="d-title">행사 하나마다 리포트 한 장</h1>
-        <p className="muted">행사가 끝난 다음 날, 주변 골목에 얼마나 번졌는지를 숫자로 받아 보세요.</p>
+        <p className="muted">다가오는 행사의 방문 기록과 지난 행사의 골목 확산을 확인하세요.</p>
       </header>
       <ul className="report-list">
+        <li className="card card-alt report-item">
+          <div>
+            <h2 className="card-title">{upcoming.name}</h2>
+            <p className="muted small">{md(upcoming.date)}({upcoming.weekday}) {upcoming.start}~{upcoming.end}</p>
+          </div>
+          <p className="muted small">방문 기록 · 확산 관측 대기</p>
+          <Link className="btn btn-ghost" to={`/r/${upcoming.id}`}>운영 리포트 열기</Link>
+        </li>
         {eventsFile.past.map((e) => {
           const m = eventMetrics(e.id);
           if (!m) return null;

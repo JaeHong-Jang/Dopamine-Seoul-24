@@ -39,3 +39,6 @@ dist/
 
 # TypeScript 증분 빌드 정보
 *.tsbuildinfo
+
+# 브라우저 자동화 검증 로그
+.playwright-mcp/

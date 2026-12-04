@@ -1,10 +1,10 @@
 # FastAPI 멀티 에이전트 백엔드 진입점: Ollama 로컬 LLM + SSE 에이전트 파이프라인 + 상인 코치
 from __future__ import annotations
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .data_loader import load_bundle
 from .ollama_client import discover_ollama, set_selected_model
@@ -16,6 +16,7 @@ from .orchestrator import (
     sse_format,
 )
 from .seoul_openapi import fetch_seoul_live, list_commitments, set_seoul_api_key, upsert_commitment
+from . import threshold as th
 from .tools import tool_collect_city_status, tool_forecast_alley_flow, tool_measure_event_spill, tool_simulate_whatif
 
 app = FastAPI(title="골목 밤예보 Multi-Agent API", version="0.3.0")
@@ -59,6 +60,30 @@ class CommitmentRequest(BaseModel):
     usualClose: str = "22:00"
     nightPass: bool = True
     tags: list[str] = ["연장 확정", "혼밥·1인"]
+
+
+class ThresholdRequest(BaseModel):
+    id: str | None = None
+    eventId: str = "ev-c"
+    alleyId: str = "al-gwanghui"
+    storeName: str = "광희동 심야 포차 (내 가게)"
+    category: str = "호프·야식"
+    need: int = Field(default=8, ge=1, le=40)
+    openUntil: str = "23:00"
+    usualClose: str = "22:00"
+    windowMin: int = 90
+
+
+class PledgeRequest(BaseModel):
+    thresholdId: str
+    citizenId: str
+    party: int = 1
+
+
+class ExposureRequest(BaseModel):
+    citizenId: str
+    eventId: str = "ev-c"
+    arm: str | None = None
 
 
 # 서버 상태 및 실행 모드(ollama live / rules) 확인
@@ -173,11 +198,73 @@ def seoul_set_key(req: SeoulKeyRequest):
 # 상인 오늘 밤 연장 확정 목록 조회 (시민 야간 가이드 실시간 연동)
 @app.get("/api/merchant/commitments")
 def get_commitments():
-    return {"items": list_commitments()}
+    return {"items": [*th.list_confirmed_commitments(), *list_commitments()]}
 
 
 # 상인 오늘 밤 연장 확정 등록
 @app.post("/api/merchant/commitments")
 def add_commitment(req: CommitmentRequest):
-    items = upsert_commitment(req.model_dump())
-    return {"ok": True, "items": items}
+    upsert_commitment(req.model_dump())
+    return {"ok": True, **get_commitments()}
+
+
+# 상인 연장 영업 기준선 걸기 ("N명이 약속하면 연장")
+@app.post("/api/merchant/threshold")
+def create_threshold(req: ThresholdRequest):
+    return th.create_threshold(req.model_dump())
+
+
+# 기준선 목록 (상태·약속 인원 포함, 화면이 3초마다 폴링)
+@app.get("/api/thresholds")
+def get_thresholds():
+    return {"items": th.list_thresholds()}
+
+
+# 시연용: 기준선 N-1명까지 가상 약속 채우기
+@app.post("/api/merchant/threshold/{threshold_id}/prefill")
+def prefill_threshold(threshold_id: str):
+    try:
+        return th.prefill(threshold_id)
+    except KeyError:
+        raise HTTPException(404, "기준선을 찾을 수 없어요")
+    except ValueError as err:
+        raise HTTPException(409, str(err)) from err
+
+
+# 시민 약속 걸기
+@app.post("/api/pledge")
+def pledge(req: PledgeRequest):
+    try:
+        return th.add_pledge(req.thresholdId, req.citizenId, req.party)
+    except KeyError:
+        raise HTTPException(404, "기준선을 찾을 수 없어요")
+    except ValueError as err:
+        raise HTTPException(409, str(err)) from err
+
+
+# 상인이 번호표 확인 → 방문 기록
+@app.post("/api/pledge/{code}/visit")
+def visit(code: str):
+    try:
+        return th.confirm_visit(code)
+    except KeyError:
+        raise HTTPException(404, "번호표를 찾을 수 없어요")
+    except ValueError as err:
+        raise HTTPException(409, str(err)) from err
+
+
+# 시민 노출 기록 + A/B 배정 결과 반환
+@app.post("/api/experiment/exposure")
+def exposure(req: ExposureRequest):
+    return {"arm": th.record_exposure(req.citizenId, req.eventId, req.arm)}
+
+
+# 장치 효과 집계: 실제 기록 + 시뮬레이션(라벨 포함)
+@app.get("/api/experiment/summary")
+def experiment_summary(eventId: str = Query(default="ev-c")):
+    return {
+        "eventId": eventId,
+        "live": th.live_summary(eventId),
+        "simulated": th.simulated_summary(eventId),
+        "demo": th.demo_summary(eventId),
+    }
