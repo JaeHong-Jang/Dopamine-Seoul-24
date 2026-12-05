@@ -207,7 +207,6 @@ img { max-width: 100%; }
   padding: .9rem 1.2rem;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-inline-start: .28rem solid var(--violet);
   border-radius: .75rem;
 }
 .venue-stub strong { display: block; font-size: 1.1rem; }
@@ -770,7 +769,6 @@ select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100
 .projection {
   margin-top: .9rem;
   padding: .78rem .9rem;
-  border-inline-start: .2rem solid #a78ace;
   background: #f7f0ff;
   word-break: keep-all;
 }
@@ -780,6 +778,27 @@ select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100
 .cafe-economics summary { min-height: 2rem; cursor: pointer; font-weight: 780; }
 .cafe-economics[open] summary { margin-bottom: .4rem; }
 .disclosure:not(.quote-note) { margin-block: .75rem .2rem; }
+/* 주최사 리포트의 열린데이터 근거 카드: 밤 매출 비중과 구일역 막차 */
+.evidence {
+  min-width: 0;
+  margin-top: .9rem;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  background: var(--paper);
+  word-break: keep-all;
+}
+.evidence h2 { font-size: clamp(1.17rem, 2.05vw, 1.5rem); font-weight: 850; line-height: 1.25; letter-spacing: -.045em; }
+.evidence h3 { margin-top: .9rem; font-size: 1rem; font-weight: 800; }
+.evidence :is(h3, dt) small { margin-inline-start: .3rem; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 1.6rem; }
+.evidence-table { margin: .5rem 0; border-top: 1px dashed #cab8dd; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.evidence-table > div { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem .65rem; padding-block: .5rem; border-bottom: 1px solid var(--line); }
+.evidence-table dt { font-weight: 680; }
+.evidence-table dd { margin: 0 0 0 auto; font-weight: 820; }
+.evidence-tag { margin-inline-start: .35rem; padding: .05rem .45rem; border-radius: 999px; font-size: .74rem; font-weight: 750; }
+.evidence-tag.up { color: var(--violet-dark); background: #efe6fb; }
+.evidence-tag.down { color: var(--moss); background: var(--moss-soft); }
 
 .site-footer {
   margin-top: 2.4rem;
@@ -806,7 +825,8 @@ select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100
       "summary summary"
       "goal goal"
       "venues quote"
-      "projection quote";
+      "projection quote"
+      "evidence evidence";
     align-items: start;
     gap: .85rem 1.15rem;
   }
@@ -817,6 +837,7 @@ select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100
   #view-organizer .report-panel { grid-area: venues; }
   #view-organizer .quote-panel { grid-area: quote; }
   #view-organizer .projection { grid-area: projection; margin-top: 0; }
+  #view-organizer .evidence { grid-area: evidence; margin-top: 0; }
 }
 .exchange-panel :is(.section-head p, .card-note, .chain-foot) { color: var(--night-muted); }
 .exchange-panel .state-chip { color: white; background: #ffffff20; }
@@ -887,7 +908,6 @@ select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100
   border-radius: .78rem;
   background: var(--paper);
 }
-#view-cafe .counter-layout > .operator-panel:first-child { border-top: 3px solid var(--violet); }
 #report-verified, #cafe-verified { color: var(--moss); }
 
 @media (max-width: 900px) {
@@ -1238,6 +1258,30 @@ select:is(.operator-select, .operator-select select) { min-width: min(10rem, 100
             <h2 id="projection-title">목표 구매 기준 예상 손익</h2>
             <p id="projection-result"></p>
             <p id="projection-break-even"></p>
+          </section>
+          <!-- 열린데이터 근거: 값은 09_데이터/processed의 표(alley__gocheok_night_sales__20262.csv, alley__guil_last_trains__2026-12-05.csv)에서 옮김 -->
+          <section class="evidence" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">왜 고척 골목에서, 왜 22:30까지인가</h2>
+            <div class="evidence-grid">
+              <div>
+                <h3>밤 9~12시 매출 비중</h3>
+                <dl class="evidence-table">
+                  <div><dt>서울 전체 상권</dt><dd>7.5%</dd></div>
+                  <div><dt>그라운드 고척<small>골목상권 · 360m</small></dt><dd>11.1%<span class="evidence-tag up">평균보다 높음</span></dd></div>
+                  <div><dt>고척골목시장상점가<small>전통시장 · 639m</small></dt><dd>0.8%<span class="evidence-tag down">평균보다 낮음</span></dd></div>
+                </dl>
+                <p class="disclosure">2026년 2분기 추정매출에서 21~24시 매출이 차지하는 비중이에요. 거리는 고척돔에서 상권 중심까지 직선거리예요.</p>
+              </div>
+              <div>
+                <h3>구일역 막차<small>토요일 · 휴일</small></h3>
+                <dl class="evidence-table">
+                  <div><dt>서울역행</dt><dd>23:49</dd></div>
+                  <div><dt>인천행</dt><dd>23:49</dd></div>
+                </dl>
+                <p class="disclosure">구일역은 고척돔에서 가장 가까운 역이에요. 그 뒤로는 구로행(24:19)만 있어요. 마지막 교환 회차(22:30)가 시작돼도 서울역행·인천행 막차까지 79분이 남아요.</p>
+              </div>
+            </div>
+            <p class="disclosure">출처: 서울 열린데이터광장 · 서울시 상권분석서비스 추정매출-상권(OA-15572), 상권 영역(OA-15560), 역코드로 지하철 열차 시간표(OA-101)</p>
           </section>
         </section>
       </div>
