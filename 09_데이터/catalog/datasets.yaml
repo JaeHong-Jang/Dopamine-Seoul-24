@@ -1,0 +1,154 @@
+# 데이터셋 등록부. 데이터를 받기 전에 여기에 먼저 적는다.
+#
+# status: candidate(대회가 추천, 아직 안 씀) / selected(쓰기로 함) / in_use(수집 완료) / dropped(안 씀)
+# access: file(파일 내려받기) / openapi(인증키 호출) / 미확인
+# license, url, api_service 는 열린데이터광장 해당 페이지를 직접 열어 확인한 뒤 채운다.
+#   확인 전에는 "미확인"으로 두고 추측해서 적지 않는다.
+#
+# 아래 목록은 대회 데이터 탭(https://aifactory.space/ko/competitions/9320/data)의 추천 데이터셋이다(2026-11-27 확인).
+# 추천은 예시이며 열린데이터광장의 다른 데이터도 쓸 수 있다.
+
+datasets:
+  # 주제 01 골목 연결 / 주제 03 청년라이프&홍보 공통
+  - id: living_pop_250m
+    name: "행정동별 서울 생활인구 (250m 격자)"
+    source: seoul_opendata
+    themes: ["01", "03"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: "기존 행정동 단위 생활인구(내국인)는 2026-07-31 이후 생산 종료, 이 데이터로 대체. 최근 2개월 자료만 제공"
+  - id: realtime_citydata
+    name: "서울시 실시간 도시데이터"
+    source: seoul_opendata
+    themes: ["01"]
+    status: in_use
+    access: openapi
+    license: "별도 이용조건(데이터 설명 내 유의사항 참조). 2026-12-05 페이지 확인, 유의사항 원문은 아직 미확인"
+    url: "https://data.seoul.go.kr/dataList/OA-21285/A/1/datasetView.do"
+    api_service: "citydata (장소명으로 조회)"
+    notes: "원자료 폴더는 OA-21285. 동대문 관광특구(POI002)와 고척돔(POI086)을 받는다. 고척돔은 포카 삼각교환소의 회차 시점·현장 인구 근거용"
+  - id: realtime_citydata_en
+    name: "서울시 실시간 도시데이터 (영문)"
+    source: seoul_opendata
+    themes: ["03"]
+    status: candidate
+    access: openapi
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: culture_events
+    name: "서울시 문화행사 정보"
+    source: seoul_opendata
+    themes: ["01", "03"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: "2026-12-05 전체 19,825건 확인: '고척'이 들어간 행사 11건, 콘서트는 2023년 1건뿐. 고척돔 K팝 공연 일정 출처로는 쓸 수 없다"
+  - id: sales_by_district
+    name: "상권분석서비스 (추정매출-상권)"
+    source: seoul_opendata
+    themes: ["01"]
+    status: in_use
+    access: openapi
+    license: "이용허락범위 제한 없음 (2026-12-05 페이지 확인)"
+    url: "https://data.seoul.go.kr/dataList/OA-15572/S/1/datasetView.do"
+    api_service: "VwsmTrdarSelngQq (분기 코드로만 거를 수 있고 상권 코드로는 안 걸러짐. 응답 내용으로 대응 확인)"
+    notes: "2021년 이후 자료만 제공. 원자료 폴더는 OA-15572. 분기별·상권별·업종별 매출이며 시간대는 21~24시 구간까지 나뉜다. 공연일 하루 단위 효과는 이 데이터로 주장하지 않는다"
+  - id: trade_area_boundary
+    name: "서울시 상권분석서비스 (영역-상권)"
+    source: seoul_opendata
+    themes: ["01"]
+    status: in_use
+    access: openapi
+    license: "이용허락범위 제한 없음 (2026-12-05 페이지 확인)"
+    url: "https://data.seoul.go.kr/dataList/OA-15560/A/1/datasetView.do"
+    api_service: "TbgisTrdarRelm (응답 내용으로 대응 확인)"
+    notes: "원자료 폴더는 OA-15560. 상권 코드·이름·중심좌표(EPSG:5181). 고척돔 주변 상권(예: 그라운드 고척 3110706)을 고르는 데 쓴다"
+  - id: night_view_spots
+    name: "서울시 야경명소 정보"
+    source: seoul_opendata
+    themes: ["03"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+
+  # 주제 02 공공 상생
+  - id: subway_first_last
+    name: "지하철 첫차·막차 정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: subway_timetable
+    name: "서울교통공사_역코드로 지하철 열차 시간표 검색"
+    source: seoul_opendata
+    themes: ["01", "02"]
+    status: in_use
+    access: openapi
+    license: "이용허락범위 제한 없음 (2026-12-05 페이지 확인)"
+    url: "https://data.seoul.go.kr/dataList/OA-101/A/1/datasetView.do"
+    api_service: "SearchSTNTimeTableByIDService (역코드/요일구분/상하행)"
+    notes: "원자료 폴더는 OA-101. 고척돔 최근접 구일역(1813, 1호선)의 행선지별 마지막 열차로 교환 마지막 회차 종료 시각을 정한다. 페이지 설명은 서울교통공사 운영역 기준이지만 코레일 구간 구일역도 응답이 온다(2026-12-05 확인)"
+  - id: subway_stations
+    name: "서울교통공사_노선별 지하철역 정보"
+    source: seoul_opendata
+    themes: ["01", "02"]
+    status: in_use
+    access: openapi
+    license: "이용허락범위 제한 없음 (2026-12-05 페이지 확인)"
+    url: "https://data.seoul.go.kr/dataList/OA-15442/S/1/datasetView.do"
+    api_service: "SearchSTNBySubwayLineInfo"
+    notes: "원자료 폴더는 OA-15442. 역 이름 → 역코드 조회용(구일 1813, 개봉 1801)"
+  - id: bus_stop_first_last
+    name: "정류소별 첫차·막차 예정시간"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: transit_ridership
+    name: "지하철·버스 승하차 인원"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: ddareungi
+    name: "따릉이 대여소·실시간 정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: street_trash_bins
+    name: "가로휴지통 설치정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
+  - id: road_noise
+    name: "도로교통 소음 측정정보"
+    source: seoul_opendata
+    themes: ["02"]
+    status: candidate
+    access: 미확인
+    license: 미확인
+    url: 미확인
+    notes: ""
